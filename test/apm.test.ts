@@ -52,7 +52,21 @@ describe("APM marketplace package", () => {
       identifier: string;
       version: string;
     };
+    const gemini = JSON.parse(readFileSync(resolve(root, "gemini-extension.json"), "utf8")) as {
+      name: string;
+      version: string;
+      mcpServers: Record<string, { command?: string; args?: string[]; httpUrl?: string }>;
+    };
     const { PACKAGE_VERSION } = await import("../src/version.js");
+    expect(gemini.name).toBe("centralmacatuba-mcp");
+    expect(gemini.version).toBe("0.1.2");
+    expect(gemini.mcpServers["centralmacatuba-mcp"]).toMatchObject({
+      command: "npx",
+      args: ["--yes", "--package", "@centralmacatuba/mcp@0.1.2", "centralmacatuba-mcp", "--transport", "stdio"]
+    });
+    expect(gemini.mcpServers["centralmacatuba-mcp-worker"]).toMatchObject({
+      httpUrl: "https://mcp.centralmacatuba.qzz.io/mcp"
+    });
     expect(lhm.$schema).toBe("./lhm.plugin.schema.json");
     expect(lhm.identifier).toBe("centralmacatuba-mcp");
     expect(lhm.version).toBe("0.1.2");
