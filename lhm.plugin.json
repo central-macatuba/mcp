@@ -1,0 +1,18 @@
+{
+  "identifier": "centralmacatuba-mcp",
+  "name": "Central Macatuba - MCP",
+  "version": "0.1.2",
+  "description": "Official MCP server for Central Macatuba public digital services: news, weather, maps, notices, calendar, links and services for Macatuba/SP, Brazil. Independent project, not affiliated with the municipal government.",
+  "author": "Central Macatuba",
+  "authorUrl": "https://github.com/centralmacatuba",
+  "homepage": "https://docs.mcp.centralmacatuba.qzz.io/",
+  "cloudEndpoint": "https://mcp.centralmacatuba.qzz.io/mcp",
+  "tags": [
+    "centralmacatuba",
+    "macatuba",
+    "mcp",
+    "model-context-protocol",
+    "typescript",
+    "api"
+  ]
+}
