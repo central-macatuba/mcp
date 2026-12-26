@@ -126,6 +126,21 @@ pnpm test:package
 
 O projeto utiliza pnpm 12.12.1. Os quatro Apps de Serviços ficam em `apps/servicos/{cursos,docs,jogos,streaming}.html`, seguindo a mesma hierarquia de diretórios e URIs do catálogo do projeto. O `pnpm-lock.yaml` é versionado e a CI instala com `--frozen-lockfile`, resolvendo `@centralmacatuba/api@0.1.1` diretamente do npm. O build compila as doze interfaces e as embute (gzip+base64) em `src/apps-html.ts`, servidas da memória em qualquer runtime.
 
+## Listado em
+
+- [Serverdex](https://serverdex.io/server/io-qzz-centralmacatuba-mcp)
+- [Glama — connector](https://glama.ai/mcp/connectors/io.qzz.centralmacatuba/mcp)
+- [Glama — server](https://glama.ai/mcp/servers/centralmacatuba/mcp)
+- [mcprush](https://mcprush.com/centralmacatuba/centralmacatuba-mcp)
+- [mcptry](https://mcptry.com/servers/io.qzz.centralmacatuba/mcp)
+- [MCP Central](https://mcpcentral.io/servers/io.qzz.centralmacatuba/mcp)
+- [mcpservers.org](https://mcpservers.org/pt-BR/servers/docs-mcp-centralmacatuba-qzz-io)
+- [MCP Stat](https://mcpstat.com/connections/central-macatuba-mcp-100778)
+- [LobeHub](https://lobehub.com/mcp/centralmacatuba-mcp)
+- [ConnectorCrew — servidor](https://connectorcrew.com/c/mcp-centralmacatuba-qzz-io)
+- [ConnectorCrew — diretório](https://connectorcrew.com/directory/central-macatuba)
+- [Grok Bot Directory](https://grok-bot.directory/apps/mcp-5)
+
 ## Projeto e licença
 
 A Central Macatuba é um projeto independente desenvolvido por **Desenvolvedor EE (Dev EE)**, sem relação ou vínculo institucional com a Prefeitura Municipal de Macatuba.
