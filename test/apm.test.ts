@@ -47,7 +47,15 @@ describe("APM marketplace package", () => {
       version: string;
       packages: Array<{ version: string }>;
     };
+    const lhm = JSON.parse(readFileSync(resolve(root, "lhm.plugin.json"), "utf8")) as {
+      $schema?: string;
+      identifier: string;
+      version: string;
+    };
     const { PACKAGE_VERSION } = await import("../src/version.js");
+    expect(lhm.$schema).toBe("./lhm.plugin.schema.json");
+    expect(lhm.identifier).toBe("centralmacatuba-mcp");
+    expect(lhm.version).toBe("0.1.2");
     expect(pkg.version).toBe("0.1.2");
     expect(manifest.version).toBe("0.1.2");
     expect(server.version).toBe("0.1.2");

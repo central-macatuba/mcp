@@ -1,0 +1,448 @@
+{
+  "$id": "https://github.com/centralmacatuba/mcp/blob/principal/lhm.plugin.schema.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": true,
+  "definitions": {
+    "deploymentOption": {
+      "additionalProperties": true,
+      "description": "One deployment option. Transports: http (Streamable HTTP), cloud and stdio are selectable for one-click install; sse/websocket are stored for catalog display. Never include literal secrets or private/localhost URLs.",
+      "properties": {
+        "connection": {
+          "additionalProperties": true,
+          "description": "Connection settings; configSchema null clears erroneous required environment/OAuth keys.",
+          "properties": {
+            "configSchema": {
+              "additionalProperties": true,
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "installationDetails": {
+          "additionalProperties": false,
+          "description": "Allowlisted installation details; arbitrary nested/unknown keys are rejected by the server.",
+          "properties": {
+            "buildCommand": {
+              "type": "string"
+            },
+            "buildContext": {
+              "type": "string"
+            },
+            "buildRequired": {
+              "type": "boolean"
+            },
+            "env": {
+              "type": [
+                "object",
+                "array"
+              ]
+            },
+            "fileName": {
+              "type": "string"
+            },
+            "gitRepo": {
+              "type": "string"
+            },
+            "headers": {
+              "type": [
+                "object",
+                "array"
+              ]
+            },
+            "imageName": {
+              "type": "string"
+            },
+            "oauth": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "packageName": {
+              "type": "string"
+            },
+            "remotePackage": {
+              "type": [
+                "string",
+                "object"
+              ]
+            },
+            "repositoryUrlToClone": {
+              "type": "string"
+            },
+            "requirementsFile": {
+              "type": "string"
+            },
+            "runCommandExample": {
+              "type": "string"
+            },
+            "setupSteps": {
+              "type": [
+                "string",
+                "array"
+              ]
+            },
+            "url": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "oauth": {
+          "additionalProperties": false,
+          "description": "Public-only OAuth configuration; secret keys are strictly forbidden.",
+          "properties": {
+            "authorizationServerMetadataUrl": {
+              "format": "uri",
+              "type": "string"
+            },
+            "clientId": {
+              "type": "string"
+            },
+            "dynamicClientRegistration": {
+              "type": "boolean"
+            },
+            "pkce": {
+              "const": "S256",
+              "type": "string"
+            },
+            "protectedResourceMetadataUrl": {
+              "format": "uri",
+              "type": "string"
+            },
+            "scopes": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": {
+              "enum": [
+                "public",
+                "none"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "jsonSchemaObject": {
+      "additionalProperties": true,
+      "description": "A JSON Schema object, as used by MCP inputSchema/outputSchema.",
+      "properties": {
+        "properties": {
+          "type": "object"
+        },
+        "required": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "mcpPrompt": {
+      "additionalProperties": true,
+      "properties": {
+        "arguments": {
+          "items": {
+            "additionalProperties": true,
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "required": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "description": {
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "mcpResource": {
+      "additionalProperties": true,
+      "anyOf": [
+        {
+          "required": [
+            "uri"
+          ]
+        },
+        {
+          "required": [
+            "uriTemplate"
+          ]
+        }
+      ],
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "mimeType": {
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "uri": {
+          "description": "Resource URI.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "uriTemplate": {
+          "description": "RFC 6570 URI template for resource templates.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "mcpTool": {
+      "additionalProperties": true,
+      "properties": {
+        "annotations": {
+          "additionalProperties": true,
+          "properties": {
+            "destructiveHint": {
+              "type": "boolean"
+            },
+            "idempotentHint": {
+              "type": "boolean"
+            },
+            "openWorldHint": {
+              "type": "boolean"
+            },
+            "readOnlyHint": {
+              "type": "boolean"
+            },
+            "title": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": {
+          "type": "string"
+        },
+        "inputSchema": {
+          "$ref": "#/definitions/jsonSchemaObject"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "outputSchema": {
+          "$ref": "#/definitions/jsonSchemaObject"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "inputSchema"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "Local JSON Schema for lhm.plugin.json, written by the Central Macatuba project from the official LobeHub manifest reference (https://market.lobehub.com/s/publish-mcp/references/manifest). This is not an official LobeHub schema. Unknown extra fields are silently stripped by the marketplace server, so additionalProperties stays true.",
+  "properties": {
+    "$schema": {
+      "description": "Optional reference to a JSON Schema for editor autocomplete/validation. Stripped by the marketplace server.",
+      "type": "string"
+    },
+    "artifacts": {
+      "additionalProperties": true,
+      "description": "Owner-managed package coordinates; null or {} clears wrong crawler artifacts and persists across re-crawls.",
+      "properties": {
+        "docker": {
+          "description": "Docker image coordinate.",
+          "type": "string"
+        },
+        "npm": {
+          "description": "npm package coordinate.",
+          "type": "string"
+        },
+        "pypi": {
+          "description": "PyPI package coordinate.",
+          "type": "string"
+        }
+      },
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "author": {
+      "description": "Author display name.",
+      "type": "string"
+    },
+    "authorUrl": {
+      "description": "Author profile URL; must be an absolute valid URL.",
+      "format": "uri",
+      "pattern": "^https?://",
+      "type": "string"
+    },
+    "category": {
+      "description": "Marketplace category name from the marketplace enum (examples from the official reference: developer, productivity, tools, weather). No enum is declared here because the full official list is not published in the reference.",
+      "minLength": 1,
+      "type": "string"
+    },
+    "cloudEndpoint": {
+      "description": "Canonical public HTTP(S) URL of the preferred remote deployment, without credentials; null clears it.",
+      "pattern": "^https?://[^@\\s]+$",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "deploymentOptions": {
+      "description": "Deployment options replacing all options for the version; [] or null clears them. Public URLs and public OAuth only; never literal secrets.",
+      "items": {
+        "$ref": "#/definitions/deploymentOption"
+      },
+      "maxItems": 10,
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "description": {
+      "description": "Short description of what the plugin does (en-US source).",
+      "type": "string"
+    },
+    "homepage": {
+      "description": "Owner-managed homepage or repository URL; must be an absolute valid URL.",
+      "format": "uri",
+      "pattern": "^https?://",
+      "type": "string"
+    },
+    "icon": {
+      "description": "Icon: an emoji or an image URL.",
+      "type": "string"
+    },
+    "identifier": {
+      "description": "Owner-declared marketplace identifier; must match the listing on update. Official first-publish pattern.",
+      "pattern": "^[\\da-z][\\d_a-z-]*$",
+      "type": "string"
+    },
+    "localizations": {
+      "description": "Owner-provided translations; en-US is the source. First publication requires name and description for every supplied locale.",
+      "items": {
+        "additionalProperties": true,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "locale": {
+            "description": "Locale tag, e.g. zh-CN or pt-BR.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "locale"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "name": {
+      "description": "Display name shown in the marketplace (en-US source, never machine-translated).",
+      "minLength": 1,
+      "type": "string"
+    },
+    "prompts": {
+      "description": "MCP prompt template definitions (prompts/list shape). A non-empty array sets the prompts capability badge.",
+      "items": {
+        "$ref": "#/definitions/mcpPrompt"
+      },
+      "type": "array"
+    },
+    "resources": {
+      "description": "MCP resource definitions (resources/list shape; resource templates use uriTemplate). A non-empty array sets the resources capability badge.",
+      "items": {
+        "$ref": "#/definitions/mcpResource"
+      },
+      "type": "array"
+    },
+    "tags": {
+      "description": "Search/discovery tags (en-US source).",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "tools": {
+      "description": "MCP tool definitions (tools/list shape). A non-empty array sets the tools capability badge.",
+      "items": {
+        "$ref": "#/definitions/mcpTool"
+      },
+      "type": "array"
+    },
+    "version": {
+      "description": "Version label; the same value merges in place on update, a new value creates a release. Officially only non-empty is required.",
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "identifier",
+    "name",
+    "version"
+  ],
+  "title": "LobeHub MCP Marketplace Plugin Manifest (local schema)",
+  "type": "object"
+}
