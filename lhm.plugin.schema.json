@@ -296,16 +296,73 @@
       "description": "Owner-managed package coordinates; null or {} clears wrong crawler artifacts and persists across re-crawls.",
       "properties": {
         "docker": {
-          "description": "Docker image coordinate.",
-          "type": "string"
+          "description": "docker Package coordinate: a string, or an object with packageName and optional version (shape returned by the marketplace API).",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "packageName": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "packageName"
+              ],
+              "additionalProperties": true
+            }
+          ]
         },
         "npm": {
-          "description": "npm package coordinate.",
-          "type": "string"
+          "description": "npm Package coordinate: a string, or an object with packageName and optional version (shape returned by the marketplace API).",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "packageName": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "packageName"
+              ],
+              "additionalProperties": true
+            }
+          ]
         },
         "pypi": {
-          "description": "PyPI package coordinate.",
-          "type": "string"
+          "description": "pypi Package coordinate: a string, or an object with packageName and optional version (shape returned by the marketplace API).",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "packageName": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "packageName"
+              ],
+              "additionalProperties": true
+            }
+          ]
         }
       },
       "type": [
