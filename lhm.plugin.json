@@ -5,7 +5,7 @@
   "version": "0.1.2",
   "description": "Official MCP server for Central Macatuba public digital services: news, weather, maps, notices, calendar, links and services for Macatuba/SP, Brazil. Independent project, not affiliated with the municipal government.",
   "author": "Central Macatuba",
-  "authorUrl": "https://github.com/centralmacatuba",
+  "authorUrl": "https://centralmacatuba.qzz.io/",
   "homepage": "https://docs.mcp.centralmacatuba.qzz.io/",
   "icon": "https://github.com/centralmacatuba.png",
   "category": "tools",
