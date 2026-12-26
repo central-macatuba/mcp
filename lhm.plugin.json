@@ -1,4 +1,5 @@
 {
+  "$schema": "./lhm.plugin.schema.json",
   "identifier": "centralmacatuba-mcp",
   "name": "Central Macatuba - MCP",
   "version": "0.1.2",
