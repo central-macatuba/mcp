@@ -55,6 +55,7 @@ O pacote está em desenvolvimento inicial. A implantação PHP existente permane
 - [ConnectorCrew — servidor](https://connectorcrew.com/c/mcp-centralmacatuba-qzz-io)
 - [ConnectorCrew — diretório](https://connectorcrew.com/directory/central-macatuba)
 - [Grok Bot Directory](https://grok-bot.directory/apps/mcp-5)
+- [Grok Build Directory](https://grok-build.directory/plugins/mcp-5)
 
 ## Projeto independente
 

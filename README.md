@@ -166,6 +166,7 @@ O projeto utiliza pnpm 12.12.1. Os quatro Apps de Serviços ficam em `apps/servi
 - [ConnectorCrew — servidor](https://connectorcrew.com/c/mcp-centralmacatuba-qzz-io)
 - [ConnectorCrew — diretório](https://connectorcrew.com/directory/central-macatuba)
 - [Grok Bot Directory](https://grok-bot.directory/apps/mcp-5)
+- [Grok Build Directory](https://grok-build.directory/plugins/mcp-5)
 
 ## Projeto e licença
 
