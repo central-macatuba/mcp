@@ -65,7 +65,7 @@
   "scripts": {
     "build": "pnpm build:apps && pnpm embed:apps && tsup && pnpm build:apps",
     "typecheck": "tsc --noEmit",
-    "test": "pnpm build:apps && pnpm embed:apps && vitest run",
+    "test": "pnpm build:apps && pnpm embed:apps && vitest run && node scripts/run-worker-tests.mjs",
     "test:watch": "vitest",
     "start": "node dist/cli.js --transport stdio",
     "start:http": "node dist/cli.js --transport http",
@@ -79,7 +79,8 @@
     "docs:preview": "pnpm docs:generate && vitepress preview docs",
     "docs:test": "pnpm docs:generate && vitest run test/docs.test.ts",
     "test:package": "node test/package-consumer.mjs && node test/mcp-client.mjs",
-    "embed:apps": "tsx scripts/embed-apps.ts"
+    "embed:apps": "tsx scripts/embed-apps.ts",
+    "test:worker": "pnpm build:apps && pnpm embed:apps && node scripts/run-worker-tests.mjs"
   },
   "dependencies": {
     "@centralmacatuba/api": "0.1.1",
@@ -90,6 +91,7 @@
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",
+    "@cloudflare/vitest-plugin": "^1.13.2",
     "@modelcontextprotocol/client": "^2.4.0",
     "@types/node": "^22.19.0",
     "pkg-pr-new": "0.0.95",
