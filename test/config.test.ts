@@ -31,6 +31,35 @@ describe("loadConfig", () => {
     expect(loadConfig({ MCP_HTTP_PORT: "3200" }).httpPort).toBe(3200);
   });
 
+  it("defaults CM_ENV to prod and ignores the dev allowlist there", () => {
+    expect(loadConfig({}).env).toBe("prod");
+    const config = loadConfig({ CM_ENV: "prod", CM_DEV_ALLOWED_HOSTS: "https://invalido.example:443" });
+    expect(config.env).toBe("prod");
+    expect(config.devAllowedHosts.size).toBe(0);
+  });
+
+  it("accepts CM_ENV=dev with exact dev hostnames", () => {
+    const config = loadConfig({ CM_ENV: "dev", CM_DEV_ALLOWED_HOSTS: " Localhost, dev.example.test, ::1 " });
+    expect(config.env).toBe("dev");
+    expect([...config.devAllowedHosts]).toEqual(["localhost", "dev.example.test", "::1"]);
+  });
+
+  it("rejects an invalid CM_ENV", () => {
+    expect(() => loadConfig({ CM_ENV: "staging" })).toThrow(/CM_ENV/);
+  });
+
+  it("requires a non-empty CM_DEV_ALLOWED_HOSTS in dev", () => {
+    expect(() => loadConfig({ CM_ENV: "dev" })).toThrow(/CM_DEV_ALLOWED_HOSTS/);
+    expect(() => loadConfig({ CM_ENV: "dev", CM_DEV_ALLOWED_HOSTS: " , " })).toThrow(/CM_DEV_ALLOWED_HOSTS/);
+  });
+
+  it.each(["https://dev.example.test", "dev.example.test:8787", "*.example.test", "dev.example.test/path", "-dev.example.test"])(
+    "rejects invalid dev hostname entries: %s",
+    (host) => {
+      expect(() => loadConfig({ CM_ENV: "dev", CM_DEV_ALLOWED_HOSTS: host })).toThrow(/CM_DEV_ALLOWED_HOSTS/);
+    }
+  );
+
   it("parses host and origin allowlists", () => {
     const config = loadConfig({
       MCP_ALLOWED_HOSTS: "mcp.example.test, localhost, ::1",
