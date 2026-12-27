@@ -2,7 +2,7 @@
   "$schema": "./lhm.plugin.schema.json",
   "identifier": "centralmacatuba-mcp",
   "name": "Central Macatuba - MCP",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Official MCP server for Central Macatuba public digital services: news, weather, maps, notices, calendar, links and services for Macatuba/SP, Brazil. Independent project, not affiliated with the municipal government.",
   "author": "Central Macatuba",
   "authorUrl": "https://centralmacatuba.qzz.io/",
@@ -21,7 +21,7 @@
   "artifacts": {
     "npm": {
       "packageName": "@centralmacatuba/mcp",
-      "version": "0.1.2"
+      "version": "0.1.3"
     }
   },
   "deploymentOptions": [
@@ -32,7 +32,7 @@
         "args": [
           "--yes",
           "--package",
-          "@centralmacatuba/mcp@0.1.2",
+          "@centralmacatuba/mcp@0.1.3",
           "centralmacatuba-mcp",
           "--transport",
           "stdio"
@@ -41,7 +41,7 @@
       "description": "Run the MCP server locally via STDIO transport using npx with the @centralmacatuba/mcp package.",
       "installationDetails": {
         "packageName": "@centralmacatuba/mcp",
-        "runCommandExample": "npx --yes --package @centralmacatuba/mcp@0.1.2 centralmacatuba-mcp --transport stdio"
+        "runCommandExample": "npx --yes --package @centralmacatuba/mcp@0.1.3 centralmacatuba-mcp --transport stdio"
       },
       "installationMethod": "npm",
       "isRecommended": true
