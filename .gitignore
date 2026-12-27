@@ -12,3 +12,6 @@ docs/.vitepress/dist/
 
 # Wrangler local state
 .wrangler/
+
+# Cloudflare cf local state/build output
+.cloudflare/
