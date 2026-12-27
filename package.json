@@ -65,7 +65,7 @@
   "scripts": {
     "build": "pnpm build:apps && pnpm embed:apps && tsup && pnpm build:apps",
     "typecheck": "tsc --noEmit",
-    "test": "pnpm build:apps && pnpm embed:apps && vitest run && vitest run --config vitest.worker.config.ts",
+    "test": "pnpm build:apps && pnpm embed:apps && vitest run && node scripts/run-worker-tests.mjs",
     "test:watch": "vitest",
     "start": "node dist/cli.js --transport stdio",
     "start:http": "node dist/cli.js --transport http",
@@ -80,7 +80,7 @@
     "docs:test": "pnpm docs:generate && vitest run test/docs.test.ts",
     "test:package": "node test/package-consumer.mjs && node test/mcp-client.mjs",
     "embed:apps": "tsx scripts/embed-apps.ts",
-    "test:worker": "pnpm build:apps && pnpm embed:apps && vitest run --config vitest.worker.config.ts"
+    "test:worker": "pnpm build:apps && pnpm embed:apps && node scripts/run-worker-tests.mjs"
   },
   "dependencies": {
     "@centralmacatuba/api": "0.1.1",
