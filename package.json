@@ -79,7 +79,8 @@
     "docs:preview": "pnpm docs:generate && vitepress preview docs",
     "docs:test": "pnpm docs:generate && vitest run test/docs.test.ts",
     "test:package": "node test/package-consumer.mjs && node test/mcp-client.mjs",
-    "embed:apps": "tsx scripts/embed-apps.ts"
+    "embed:apps": "tsx scripts/embed-apps.ts",
+    "deploy": "cf deploy"
   },
   "dependencies": {
     "@centralmacatuba/api": "0.1.1",
@@ -90,8 +91,10 @@
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",
+    "@cloudflare/vite-plugin": "^2.2.3",
     "@modelcontextprotocol/client": "^2.4.0",
     "@types/node": "^22.19.0",
+    "cf": "^1.4.0",
     "pkg-pr-new": "0.0.95",
     "tsup": "^8.5.0",
     "tsx": "^4.20.6",
