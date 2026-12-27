@@ -18,6 +18,8 @@ import { createMcpServer } from "./server.js";
  * ```
  */
 export interface WorkerEnv extends Record<string, string | undefined> {
+  CM_ENV?: string;
+  CM_DEV_ALLOWED_HOSTS?: string;
   CM_API_BASE_URL?: string;
   CM_API_TIMEOUT_MS?: string;
   MCP_ALLOWED_HOSTS?: string;
@@ -42,9 +44,14 @@ function corsHeaders(origin: string): Record<string, string> {
   };
 }
 
-/** Handles one fetch request against an already-loaded config. */
-export async function handleWorkerRequest(request: Request, config: McpConfig): Promise<Response> {
+async function handleRequest(request: Request, config: McpConfig): Promise<Response> {
   const url = new URL(request.url);
+  // Dev gate first: in CM_ENV=dev only exact CM_DEV_ALLOWED_HOSTS hostnames
+  // reach the MCP transport. There is no health endpoint to exempt.
+  if (config.env === "dev") {
+    const hostname = url.hostname.toLowerCase().replace(/^\[(.*)\]$/, "$1");
+    if (!config.devAllowedHosts.has(hostname)) return reject(403, "dev_host_not_allowed");
+  }
   if (url.pathname !== "/mcp") return reject(404, "Not found");
 
   const host = url.hostname.toLowerCase();
@@ -82,6 +89,21 @@ export async function handleWorkerRequest(request: Request, config: McpConfig): 
   }
   // No explicit close: the response body may still be streaming (SSE), and
   // the stateless per-request server/transport are garbage-collected with it.
+}
+
+/**
+ * Handles one fetch request against an already-loaded config. In dev, logs
+ * one sanitized line per request (method, pathname, status, duration) —
+ * never query, body, headers or tool content.
+ */
+export async function handleWorkerRequest(request: Request, config: McpConfig): Promise<Response> {
+  if (config.env !== "dev") return handleRequest(request, config);
+  const startedAt = Date.now();
+  const response = await handleRequest(request, config);
+  console.log(
+    `[centralmacatuba-mcp:dev] ${request.method} ${new URL(request.url).pathname} ${response.status} ${Date.now() - startedAt}ms`
+  );
+  return response;
 }
 
 /** Builds a fetch handler bound to a fixed env, for tests and custom deploys. */

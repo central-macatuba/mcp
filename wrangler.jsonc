@@ -12,6 +12,9 @@
     { "pattern": "mcp.centralmacatuba.qzz.io", "custom_domain": true }
   ],
   "vars": {
+    // Explicit prod: dev (CM_ENV=dev + CM_DEV_ALLOWED_HOSTS) is local/manual
+    // only and never relaxes the checks below.
+    "CM_ENV": "prod",
     "CM_API_BASE_URL": "https://publica.api.centralmacatuba.qzz.io",
     "CM_API_TIMEOUT_MS": "20000",
     // Exact hosts allowed to reach /mcp: production plus the workers.dev
@@ -24,6 +27,8 @@
   // same public API; there are no production resources to protect here.
   "previews": {
     "vars": {
+      // Previews are public, so they stay prod too.
+      "CM_ENV": "prod",
       "CM_API_BASE_URL": "https://publica.api.centralmacatuba.qzz.io",
       "CM_API_TIMEOUT_MS": "20000",
       "MCP_ALLOWED_HOSTS": "mcp.centralmacatuba.qzz.io,centralmacatuba-mcp.centralmacatuba.workers.dev",

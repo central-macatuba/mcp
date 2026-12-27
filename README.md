@@ -79,6 +79,8 @@ As 12 interfaces usam o SDK oficial `@modelcontextprotocol/ext-apps` e são asso
 
 | Variável | Padrão | Descrição |
 | --- | --- | --- |
+| `CM_ENV` | `prod` | Ambiente (`prod` ou `dev`); valor inválido impede a inicialização |
+| `CM_DEV_ALLOWED_HOSTS` | — | Obrigatória em `CM_ENV=dev`: hostnames exatos separados por vírgula, sem scheme, porta ou wildcard; ignorada em `prod` |
 | `CM_API_BASE_URL` | `https://publica.api.centralmacatuba.qzz.io` | URL base do gateway público |
 | `CM_API_TIMEOUT_MS` | `20000` | Timeout das chamadas ao SDK |
 | `PORT` | `3000` | Porta HTTP |
@@ -87,7 +89,7 @@ As 12 interfaces usam o SDK oficial `@modelcontextprotocol/ext-apps` e são asso
 | `MCP_ALLOWED_HOSTS` | localhost / loopback | Hosts HTTP permitidos, separados por vírgula |
 | `MCP_ALLOWED_ORIGINS` | vazio | Origens browser explicitamente permitidas; vazio rejeita requisições que enviem Origin |
 
-Em produção, configure `MCP_ALLOWED_HOSTS` com os hostnames exatos do serviço. O servidor usa somente as operações disponibilizadas pelo SDK público.
+Em produção, configure `MCP_ALLOWED_HOSTS` com os hostnames exatos do serviço. `CM_ENV=dev` afeta somente o Worker: exige `CM_DEV_ALLOWED_HOSTS`, rejeita hostnames fora da lista com `403 dev_host_not_allowed` e emite logs diagnósticos sanitizados (método, caminho, status e duração — nunca query, corpo ou headers); ele nunca relaxa as demais verificações. Nos transportes stdio e HTTP Node, `CM_ENV` é apenas validado, sem gate de hostname. Os previews do Workers Builds são públicos e permanecem em `prod`. O servidor usa somente as operações disponibilizadas pelo SDK público.
 
 ## Arquitetura
 

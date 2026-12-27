@@ -1,4 +1,8 @@
+export type CmEnv = "prod" | "dev";
+
 export interface McpConfig {
+  env: CmEnv;
+  devAllowedHosts: ReadonlySet<string>;
   apiBaseUrl: string;
   apiTimeoutMs: number;
   httpHost: string;
@@ -26,6 +30,36 @@ function positiveInteger(value: string | undefined, fallback: number, name: stri
   return parsed;
 }
 
+const HOSTNAME_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$/;
+
+/**
+ * Parses CM_ENV (default "prod") and, only in dev, the exact hostnames in
+ * CM_DEV_ALLOWED_HOSTS. In prod the dev allowlist is ignored entirely.
+ * Dev never relaxes any other check; it only gates the Worker by hostname
+ * and enables sanitized diagnostic logs there.
+ */
+function cmEnvironment(env: McpEnv): { env: CmEnv; devAllowedHosts: ReadonlySet<string> } {
+  const raw = env.CM_ENV?.trim().toLowerCase();
+  if (raw === undefined || raw === "" || raw === "prod") {
+    return { env: "prod", devAllowedHosts: new Set() };
+  }
+  if (raw !== "dev") {
+    throw new Error('CM_ENV deve ser "prod" ou "dev".');
+  }
+  const hosts = env.CM_DEV_ALLOWED_HOSTS?.split(",").map((item) => item.trim().toLowerCase()).filter(Boolean) ?? [];
+  if (hosts.length === 0) {
+    throw new Error("CM_DEV_ALLOWED_HOSTS é obrigatória e não pode ser vazia quando CM_ENV=dev.");
+  }
+  for (const host of hosts) {
+    if (host !== "::1" && !HOSTNAME_PATTERN.test(host)) {
+      throw new Error(
+        `CM_DEV_ALLOWED_HOSTS contém hostname inválido: "${host}". Use hostnames exatos separados por vírgula, sem scheme, porta ou wildcard.`
+      );
+    }
+  }
+  return { env: "dev", devAllowedHosts: new Set(hosts) };
+}
+
 /**
  * Loads public API and HTTP settings from env, defaulting to process.env.
  * On Cloudflare Workers the caller passes the env binding explicitly.
@@ -46,6 +80,7 @@ export function loadConfig(env: McpEnv = process.env): McpConfig {
   }
 
   return {
+    ...cmEnvironment(env),
     apiBaseUrl: parsedUrl.toString().replace(/\/+$/, ""),
     apiTimeoutMs: positiveInteger(env.CM_API_TIMEOUT_MS, 20_000, "CM_API_TIMEOUT_MS"),
     httpHost: env.MCP_HTTP_HOST ?? "0.0.0.0",
