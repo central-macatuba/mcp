@@ -77,6 +77,21 @@ describe("APM marketplace package", () => {
     expect(PACKAGE_VERSION).toBe("0.1.3");
   });
 
+  it("declares the Agent Plugins schema and explicit transports in .mcp.json", () => {
+    const mcpJson = JSON.parse(readFileSync(resolve(root, ".mcp.json"), "utf8")) as {
+      $schema?: string;
+      mcpServers: Record<string, { type?: string; command?: string; url?: string }>;
+    };
+    expect(mcpJson.$schema).toBe("https://agent-plugins.org/schemas/1.0.0/mcp.schema.json");
+    expect(mcpJson.mcpServers["centralmacatuba-mcp"]).toMatchObject({ type: "stdio", command: "npx" });
+    // "http" is the Claude Code/Cursor dialect; the canonical Agent Plugins
+    // value is "streamable-http" — kept as "http" by conscious decision.
+    expect(mcpJson.mcpServers["centralmacatuba-mcp-worker"]).toMatchObject({
+      type: "http",
+      url: "https://mcp.centralmacatuba.qzz.io/mcp"
+    });
+  });
+
   it("documents the primary executable and its alias", () => {
     const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")) as { bin: Record<string, string> };
     expect(pkg.bin).toEqual({
