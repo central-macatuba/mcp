@@ -63,6 +63,10 @@ O subpath `@centralmacatuba/mcp/worker` exporta um handler `fetch` stateless (tr
 
 Consulte [configuração de clientes](docs/clientes.md) para exemplos de conexão via STDIO e Streamable HTTP.
 
+### Portabilidade (Render, VPS, Docker)
+
+O mesmo servidor stateless roda fora do Cloudflare sem mudança de código: transporte Node HTTP em `/mcp`, `GET /health` para probes, mesmas allowlists e mesmo gate `CM_ENV=dev` do Worker. A raiz do repo traz `Dockerfile` (Node LTS, usuário não-root, healthcheck) e `render.yaml` (Blueprint com variáveis nomeadas, sem secrets — o MCP só usa a API pública). Produção continua no Worker; o desenho e o checklist de uma migração futura (DNS mantém `mcp.centralmacatuba.qzz.io` como endereço público, troca só de destino, rollback pelo custom domain) estão em [docs/portabilidade.md](docs/portabilidade.md).
+
 ## Ferramentas
 
 As 35 ferramentas são somente leitura e mapeiam para endpoints presentes na allowlist do SDK público. Consulte a [matriz de compatibilidade](docs/compatibilidade.md) para ver o que foi preservado, redesenhado ou excluído da implementação PHP anterior.
@@ -89,7 +93,7 @@ As 12 interfaces usam o SDK oficial `@modelcontextprotocol/ext-apps` e são asso
 | `MCP_ALLOWED_HOSTS` | localhost / loopback | Hosts HTTP permitidos, separados por vírgula |
 | `MCP_ALLOWED_ORIGINS` | vazio | Origens browser explicitamente permitidas; vazio rejeita requisições que enviem Origin |
 
-Em produção, configure `MCP_ALLOWED_HOSTS` com os hostnames exatos do serviço. `CM_ENV=dev` afeta somente o Worker: exige `CM_DEV_ALLOWED_HOSTS`, rejeita hostnames fora da lista com `403 dev_host_not_allowed` e emite logs diagnósticos sanitizados (método, caminho, status e duração — nunca query, corpo ou headers); ele nunca relaxa as demais verificações. Nos transportes stdio e HTTP Node, `CM_ENV` é apenas validado, sem gate de hostname. Os previews do Workers Builds são públicos e permanecem em `prod`. O servidor usa somente as operações disponibilizadas pelo SDK público.
+Em produção, configure `MCP_ALLOWED_HOSTS` com os hostnames exatos do serviço. `CM_ENV=dev` afeta o Worker e o transporte HTTP Node: exige `CM_DEV_ALLOWED_HOSTS`, rejeita hostnames fora da lista com `403 dev_host_not_allowed` e emite logs diagnósticos sanitizados (método, caminho, status e duração — nunca query, corpo ou headers); ele nunca relaxa as demais verificações. No transporte stdio, `CM_ENV` é apenas validado, sem gate de hostname. Os previews do Workers Builds são públicos e permanecem em `prod`. O servidor usa somente as operações disponibilizadas pelo SDK público.
 
 ## Arquitetura
 
