@@ -65,7 +65,7 @@ Consulte [configuração de clientes](docs/clientes.md) para exemplos de conexã
 
 ### Portabilidade (Render, VPS, Docker)
 
-O mesmo servidor stateless roda fora do Cloudflare sem mudança de código: transporte Node HTTP em `/mcp`, `GET /health` para probes, mesmas allowlists e mesmo gate `CM_ENV=dev` do Worker. A raiz do repo traz `Dockerfile` (Node LTS, usuário não-root, healthcheck) e `render.yaml` (Blueprint com variáveis nomeadas, sem secrets — o MCP só usa a API pública). Produção continua no Worker; o desenho e o checklist de uma migração futura (DNS mantém `mcp.centralmacatuba.qzz.io` como endereço público, troca só de destino, rollback pelo custom domain) estão em [docs/portabilidade.md](docs/portabilidade.md).
+O mesmo servidor stateless roda fora do Cloudflare sem mudança de código: transporte Node HTTP em `/mcp`, `GET /health` para probes, mesmas allowlists e mesmo gate `CM_ENV=dev` do Worker. A raiz do repo traz o `Dockerfile` (Node LTS, usuário não-root, healthcheck, sem secrets na imagem — o MCP só usa a API pública), que é o artefato de deploy para qualquer destino (Render, VPS ou outro host Docker), com as variáveis de ambiente configuradas na plataforma. Produção continua no Worker; o desenho e o checklist de uma migração futura (DNS mantém `mcp.centralmacatuba.qzz.io` como endereço público, troca só de destino, rollback pelo custom domain) estão em [docs/portabilidade.md](docs/portabilidade.md).
 
 ## Ferramentas
 

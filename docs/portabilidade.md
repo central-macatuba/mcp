@@ -24,9 +24,13 @@ docker run --rm -p 3000:3000 \
   centralmacatuba-mcp
 ```
 
-Render: o `render.yaml` da raiz é um Blueprint pronto (web service Docker,
-`healthCheckPath: /health`, variáveis nomeadas sem nenhum valor secreto —
-este serviço não precisa de secrets, só da API pública).
+Render (ou outro host Docker): aponte o serviço para o `Dockerfile` da raiz
+e configure as variáveis de ambiente na plataforma (`CM_ENV=prod`,
+`MCP_ALLOWED_HOSTS`, `MCP_ALLOWED_ORIGINS` e, se quiser, `CM_API_BASE_URL` /
+`CM_API_TIMEOUT_MS`), com health check em `/health`. Nenhum valor secreto é
+necessário — este serviço só usa a API pública. Não há blueprint
+`render.yaml` neste repo, por decisão do projeto: o Dockerfile é o artefato
+único de deploy.
 
 Servidor próprio, sem Docker:
 
