@@ -42,12 +42,35 @@ async function handleHttpRequest(
   response: ServerResponse,
   config: ReturnType<typeof loadConfig>
 ): Promise<void> {
-  if (request.url?.split("?")[0] !== "/mcp") {
-    reject(response, 404, "Not found");
+  const pathname = request.url?.split("?")[0];
+
+  // Health check for container/platform probes (Render, Docker). Exempt from
+  // the dev hostname gate, like every other CM service; reveals nothing.
+  if (pathname === "/health") {
+    if (request.method !== "GET") {
+      response.setHeader("allow", "GET");
+      reject(response, 405, "Method not allowed");
+      return;
+    }
+    response.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
+    response.end(JSON.stringify({ status: "ok" }));
     return;
   }
 
   const host = requestHost(request);
+
+  // Dev gate, mirroring the Worker: in CM_ENV=dev only exact
+  // CM_DEV_ALLOWED_HOSTS hostnames reach the MCP transport.
+  if (config.env === "dev" && (!host || !config.devAllowedHosts.has(host))) {
+    reject(response, 403, "dev_host_not_allowed");
+    return;
+  }
+
+  if (pathname !== "/mcp") {
+    reject(response, 404, "Not found");
+    return;
+  }
+
   if (!host || (!config.allowedHosts.has("*") && !config.allowedHosts.has(host))) {
     reject(response, 421, "Misdirected request");
     return;
@@ -76,7 +99,7 @@ async function handleHttpRequest(
     sessionIdGenerator: undefined,
     maxRequestBodySize: 1_048_576
   });
-  const mcpServer = createMcpServer();
+  const mcpServer = createMcpServer(config);
   let cleanedUp = false;
   const cleanup = () => {
     if (cleanedUp) return;
@@ -98,13 +121,26 @@ async function handleHttpRequest(
 }
 
 /**
- * Starts the stateless Streamable HTTP transport at /mcp with host and origin checks.
+ * Starts the stateless Streamable HTTP transport at /mcp with host and origin
+ * checks, plus GET /health for platform probes. This is the portable Node
+ * entrypoint (Render, VPS, Docker) mirroring the Cloudflare Worker: same
+ * config, same allowlists, same CM_ENV dev gate. In dev, logs one sanitized
+ * line per request (method, pathname, status, duration) — never query, body,
+ * headers or tool content.
  * Resolves when listening; rejects configuration and listener startup errors.
  * Browser preflight is supported only for explicitly allowed origins.
  */
 export async function startHttpServer(): Promise<void> {
   const config = loadConfig();
   const httpServer = createServer((request, response) => {
+    const startedAt = Date.now();
+    if (config.env === "dev") {
+      response.once("finish", () => {
+        console.log(
+          `[centralmacatuba-mcp:dev] ${request.method} ${request.url?.split("?")[0]} ${response.statusCode} ${Date.now() - startedAt}ms`
+        );
+      });
+    }
     void handleHttpRequest(request, response, config).catch(() => {
       if (!response.headersSent) reject(response, 500, "MCP request failed");
       else if (!response.writableEnded) response.end();

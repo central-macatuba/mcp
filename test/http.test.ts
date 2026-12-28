@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   config: {
+    env: "prod" as "prod" | "dev",
+    devAllowedHosts: new Set<string>(),
     httpHost: "127.0.0.1", httpPort: 3000,
     allowedHosts: new Set(["localhost", "::1"]),
     allowedOrigins: new Set(["https://client.example"])
@@ -15,7 +17,8 @@ const mocks = vi.hoisted(() => ({
   closeMcp: vi.fn(),
   closeHttp: vi.fn(),
   serverErrorListener: undefined as undefined | ((error: Error) => void),
-  transportOptions: undefined as unknown
+  transportOptions: undefined as unknown,
+  serverConfig: undefined as unknown
 }));
 
 vi.mock("node:http", () => ({
@@ -34,7 +37,10 @@ vi.mock("node:http", () => ({
 }));
 vi.mock("../src/config.js", () => ({ loadConfig: () => mocks.config }));
 vi.mock("../src/server.js", () => ({
-  createMcpServer: () => ({ connect: mocks.connect, close: mocks.closeMcp })
+  createMcpServer: (config: unknown) => {
+    mocks.serverConfig = config;
+    return { connect: mocks.connect, close: mocks.closeMcp };
+  }
 }));
 vi.mock("@modelcontextprotocol/node", () => ({
   NodeStreamableHTTPServerTransport: class {
@@ -65,6 +71,8 @@ describe("HTTP transport request guards", () => {
   let signals: Map<NodeJS.Signals, Array<(signal: NodeJS.Signals) => void>>;
   beforeEach(async () => {
     vi.clearAllMocks();
+    mocks.config.env = "prod";
+    mocks.config.devAllowedHosts = new Set();
     mocks.config.allowedHosts = new Set(["localhost", "::1"]);
     mocks.config.allowedOrigins = new Set(["https://client.example"]);
     mocks.listen.mockImplementation((_port, _host, callback) => callback());
@@ -140,6 +148,7 @@ describe("HTTP transport request guards", () => {
   it.each(["GET", "POST", "DELETE"])("dispatches %s with normalized IPv6 host and allowed origin", async (method) => {
     const { request, response } = await send({ url: "/mcp?query=1", method, headers: { host: "[::1]:3000", origin: "HTTPS://CLIENT.EXAMPLE" } });
     expect(mocks.transportOptions).toEqual({ sessionIdGenerator: undefined, maxRequestBodySize: 1_048_576 });
+    expect(mocks.serverConfig).toBe(mocks.config);
     expect(mocks.connect).toHaveBeenCalledOnce();
     expect(mocks.handleRequest).toHaveBeenCalledWith(request, response);
     response.emit("close");
@@ -185,8 +194,30 @@ describe("HTTP transport request guards", () => {
     expect(mocks.closeTransport).toHaveBeenCalledOnce();
     expect(mocks.closeMcp).toHaveBeenCalledOnce();
   });
-});
 
+  it("answers GET /health without dispatching to MCP", async () => {
+    const { response } = await send({ url: "/health", method: "GET", headers: { host: "anything.example" } });
+    expect(response.status).toBe(200);
+    expect(JSON.parse(response.body!)).toEqual({ status: "ok" });
+    expect(mocks.connect).not.toHaveBeenCalled();
+    const post = await send({ url: "/health", method: "POST" });
+    expect(post.response.status).toBe(405);
+    expect(post.response.headers.allow).toBe("GET");
+  });
+
+  it("gates dev by exact hostname, health exempt", async () => {
+    mocks.config.env = "dev";
+    mocks.config.devAllowedHosts = new Set(["localhost"]);
+    const blocked = await send({ headers: { host: "evil.example" } });
+    expect(blocked.response.status).toBe(403);
+    expect(JSON.parse(blocked.response.body!)).toEqual({ error: "dev_host_not_allowed" });
+    expect(mocks.connect).not.toHaveBeenCalled();
+    const health = await send({ url: "/health", method: "GET", headers: { host: "evil.example" } });
+    expect(health.response.status).toBe(200);
+    await send();
+    expect(mocks.connect).toHaveBeenCalledOnce();
+  });
+});
 
 describe("HTTP transport startup and shutdown", () => {
   beforeEach(() => {
