@@ -24,7 +24,8 @@ export default defineConfig({
         text: "Documentos adicionais",
         items: [
           { text: "Clientes (configuração)", link: "/clientes" },
-          { text: "Compatibilidade (matriz)", link: "/compatibilidade" }
+          { text: "Compatibilidade (matriz)", link: "/compatibilidade" },
+          { text: "Portabilidade (fora do Cloudflare)", link: "/portabilidade" }
         ]
       }],
       "/guide/": [{
