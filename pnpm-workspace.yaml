@@ -7,3 +7,6 @@ minimumReleaseAgeExclude:
 
 overrides:
   'vitepress>vite': '^6.4.6'
+  # vite 8 peer opcional esbuild ^0.27.0 || ^0.28.0 resolvia 0.27.7
+  # (GHSA-g7r4-m6w7-qqqr, corrigido em 0.28.1); força a linha corrigida.
+  'esbuild@>=0.27.3 <0.28.1': '0.28.2'
