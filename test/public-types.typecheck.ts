@@ -1,6 +1,8 @@
 import type { McpConfig } from "../src/index.js";
 
 const publicConfigContract: McpConfig = {
+  env: "prod",
+  devAllowedHosts: new Set(),
   apiBaseUrl: "https://publica.api.centralmacatuba.qzz.io",
   apiTimeoutMs: 20_000,
   httpHost: "0.0.0.0",

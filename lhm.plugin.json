@@ -1,0 +1,1419 @@
+{
+  "$schema": "./lhm.plugin.schema.json",
+  "identifier": "centralmacatuba-mcp",
+  "name": "Central Macatuba - MCP",
+  "version": "0.1.3",
+  "description": "Official MCP server for Central Macatuba public digital services: news, weather, maps, notices, calendar, links and services for Macatuba/SP, Brazil. Independent project, not affiliated with the municipal government.",
+  "author": "Central Macatuba",
+  "authorUrl": "https://centralmacatuba.qzz.io/",
+  "homepage": "https://docs.mcp.centralmacatuba.qzz.io/",
+  "icon": "https://github.com/centralmacatuba.png",
+  "category": "tools",
+  "cloudEndpoint": "https://mcp.centralmacatuba.qzz.io/mcp",
+  "tags": [
+    "centralmacatuba",
+    "macatuba",
+    "mcp",
+    "model-context-protocol",
+    "typescript",
+    "api"
+  ],
+  "artifacts": {
+    "npm": {
+      "packageName": "@centralmacatuba/mcp",
+      "version": "0.1.3"
+    }
+  },
+  "deploymentOptions": [
+    {
+      "connection": {
+        "type": "stdio",
+        "command": "npx",
+        "args": [
+          "--yes",
+          "--package",
+          "@centralmacatuba/mcp@0.1.3",
+          "centralmacatuba-mcp",
+          "--transport",
+          "stdio"
+        ]
+      },
+      "description": "Run the MCP server locally via STDIO transport using npx with the @centralmacatuba/mcp package.",
+      "installationDetails": {
+        "packageName": "@centralmacatuba/mcp",
+        "runCommandExample": "npx --yes --package @centralmacatuba/mcp@0.1.3 centralmacatuba-mcp --transport stdio"
+      },
+      "installationMethod": "npm",
+      "isRecommended": true
+    },
+    {
+      "connection": {
+        "type": "http",
+        "url": "https://mcp.centralmacatuba.qzz.io/mcp"
+      },
+      "description": "Hosted Streamable HTTP endpoint (Cloudflare Worker), read-only and public.",
+      "installationDetails": {
+        "url": "https://mcp.centralmacatuba.qzz.io/mcp"
+      },
+      "installationMethod": "manual",
+      "isRecommended": false
+    }
+  ],
+  "localizations": [
+    {
+      "locale": "pt-BR",
+      "name": "Central Macatuba - MCP",
+      "description": "Servidor MCP oficial da Central Macatuba para os serviços públicos digitais: jornal, tempo, mapa, avisos, calendário, links e serviços de Macatuba/SP, Brasil. Projeto independente, sem vínculo com a Prefeitura Municipal.",
+      "tags": [
+        "centralmacatuba",
+        "macatuba",
+        "mcp",
+        "model-context-protocol",
+        "typescript",
+        "api"
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "name": "ping",
+      "title": "Verificar disponibilidade",
+      "description": "Verifica a disponibilidade do gateway público da Central Macatuba.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "avisos.verificar",
+      "title": "Consultar avisos",
+      "description": "Consulta avisos ativos publicados pela Central Macatuba.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/novidades"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/novidades"
+      }
+    },
+    {
+      "name": "calendario.verificar",
+      "title": "Consultar calendário",
+      "description": "Consulta o calendário público. data, quando informada, deve usar AAAA-MM-DD.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "maxLength": 2048,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/calendario"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/calendario"
+      }
+    },
+    {
+      "name": "calendario.gerar",
+      "title": "Gerar calendário",
+      "description": "Gera o calendário no formato JSON, PDF ou PNG. O formato padrão é JSON; informe o ano quando desejar um calendário específico. Para PDF ou PNG, retorno=blob (padrão) devolve o arquivo incorporado e retorno=url devolve JSON com a URL pública padronizada do arquivo.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ano": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999
+          },
+          "formato": {
+            "type": "string",
+            "enum": [
+              "json",
+              "pdf",
+              "png"
+            ]
+          },
+          "retorno": {
+            "type": "string",
+            "enum": [
+              "blob",
+              "url"
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/calendario"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/calendario"
+      }
+    },
+    {
+      "name": "dominios.verificar",
+      "title": "Verificar domínios",
+      "description": "Consulta informações públicas de domínios disponibilizadas pela API.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "informacoes.listar",
+      "title": "Listar informações",
+      "description": "Lista as informações públicas cadastradas com paginação por page e limit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/informacoes"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/informacoes"
+      }
+    },
+    {
+      "name": "informacoes.obter",
+      "title": "Obter informação",
+      "description": "Obtém uma informação pública por id ou nome; informe pelo menos um deles.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "informacoes.pesquisar",
+      "title": "Pesquisar informações",
+      "description": "Pesquisa informações públicas por p opcional e filtro (nome, tipo, bairro ou zona).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "p": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "filtro": {
+            "type": "string",
+            "enum": [
+              "nome",
+              "tipo",
+              "bairro",
+              "zona"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "jornal.listar",
+      "title": "Listar notícias",
+      "description": "Lista as notícias públicas do Jornal Macatuba com paginação por page e limit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/jornal"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/jornal"
+      }
+    },
+    {
+      "name": "jornal.obter",
+      "title": "Obter notícia",
+      "description": "Obtém uma notícia pública pelo ID.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "jornal.pesquisar",
+      "title": "Pesquisar no Jornal",
+      "description": "Pesquisa publicações no Jornal Macatuba. q é obrigatório; filtro restringe o campo pesquisado.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "filtro": {
+            "type": "string",
+            "enum": [
+              "criador",
+              "titulo",
+              "subtitulo",
+              "conteudo",
+              "tudo"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "links.pesquisar",
+      "title": "Pesquisar links",
+      "description": "Pesquisa links públicos catalogados pela Central Macatuba pelo termo informado.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "termo": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "links.verificar",
+      "title": "Verificar links",
+      "description": "Consulta links públicos ativos ou um link por ID conforme a função informada. Solicitações pendentes são privadas, para moderação, e não são expostas publicamente.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "funcao": {
+            "type": "string",
+            "enum": [
+              "tudo",
+              "uma"
+            ]
+          },
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "mapa.listar",
+      "title": "Listar pontos do mapa",
+      "description": "Lista pontos e locais do Mapa Macatuba; aceita filtros opcionais por tipo, criador e verificação.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "criador": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "verificado": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/mapa"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/mapa"
+      }
+    },
+    {
+      "name": "mapa.filtrar",
+      "title": "Filtrar pontos do mapa",
+      "description": "Filtra pontos do mapa por tipo, criador ou estado de verificação. Informe ao menos um filtro.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "criador": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "verificado": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "mapa.pesquisar",
+      "title": "Pesquisar no mapa",
+      "description": "Pesquisa locais no Mapa Macatuba por q opcional, filtro e limites geográficos; aceita page e limit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "filtro": {
+            "type": "string",
+            "enum": [
+              "nome",
+              "tipo",
+              "criador",
+              "descricao",
+              "tudo"
+            ]
+          },
+          "min_lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "min_lng": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "max_lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "max_lng": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "zoom": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 22
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "novidades.pesquisar",
+      "title": "Pesquisar novidades",
+      "description": "Pesquisa novidades publicadas na Central Macatuba.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/novidades"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/novidades"
+      }
+    },
+    {
+      "name": "novidades.verificar",
+      "title": "Verificar novidades",
+      "description": "Consulta novidades por função e, opcionalmente, id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "funcao": {
+            "type": "string",
+            "enum": [
+              "tudo",
+              "uma"
+            ]
+          },
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/novidades"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/novidades"
+      }
+    },
+    {
+      "name": "paginas.pesquisar",
+      "title": "Pesquisar páginas",
+      "description": "Pesquisa páginas públicas catalogadas pela Central Macatuba.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "paginas.verificar",
+      "title": "Consultar página por ID",
+      "description": "Consulta uma página pública pelo ID explícito. O servidor MCP não herda o Host/path do cliente.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "redicionador.verificar",
+      "title": "Verificar redirecionador",
+      "description": "Verifica se o slug derivado do parâmetro url existe e se o domínio do cliente está autorizado.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "servicos.listar",
+      "title": "Listar serviços",
+      "description": "Lista o catálogo público Serviços Macatuba pelo endpoint de pesquisa paginada; q pode ser omitido para listar todos os serviços.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/servicos"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/servicos"
+      }
+    },
+    {
+      "name": "servicos.obter",
+      "title": "Obter serviço",
+      "description": "Obtém um serviço por id ou nome; informe pelo menos um deles.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "servicos.pesquisar",
+      "title": "Pesquisar serviços",
+      "description": "Pesquisa o catálogo público de serviços por q e campo; aceita paginação por page e limit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "campo": {
+            "type": "string",
+            "enum": [
+              "tudo",
+              "nome",
+              "titulo",
+              "descricao_curta",
+              "descricao_longa"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/servicos"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/servicos"
+      }
+    },
+    {
+      "name": "servicos_cursos.pesquisar",
+      "title": "Pesquisar cursos",
+      "description": "Pesquisa cursos por termo, categoria, nível e campo.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "categoria": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "nivel": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "campo": {
+            "type": "string",
+            "enum": [
+              "titulo",
+              "descricao",
+              "conteudo",
+              "todos"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/servicos/cursos"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/servicos/cursos"
+      }
+    },
+    {
+      "name": "servicos_cursos.verificar",
+      "title": "Verificar cursos",
+      "description": "Consulta cursos por categoria ou slug.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "categoria": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/servicos/cursos"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/servicos/cursos"
+      }
+    },
+    {
+      "name": "servicos_docs.pesquisar",
+      "title": "Pesquisar documentação",
+      "description": "Pesquisa documentação por categoria, termo e campo.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "categoria": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "q": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "campo": {
+            "type": "string",
+            "enum": [
+              "nome",
+              "descricao",
+              "conteudo",
+              "data_criacao",
+              "data_atualizacao",
+              "todos"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/servicos/docs"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/servicos/docs"
+      }
+    },
+    {
+      "name": "servicos_docs.verificar",
+      "title": "Verificar documentação",
+      "description": "Consulta uma documentação pelo slug, obrigatório.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "slug"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/servicos/docs"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/servicos/docs"
+      }
+    },
+    {
+      "name": "servicos_jogos.pesquisar",
+      "title": "Pesquisar jogos",
+      "description": "Pesquisa jogos por termo e campo.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "campo": {
+            "type": "string",
+            "enum": [
+              "tudo",
+              "titulo",
+              "slug",
+              "descricao_curta",
+              "descricao_longa"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/servicos/jogos"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/servicos/jogos"
+      }
+    },
+    {
+      "name": "servicos_jogos.verificar",
+      "title": "Verificar jogos",
+      "description": "Consulta jogos por id, nome ou slug.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 2048
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/servicos/jogos"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/servicos/jogos"
+      }
+    },
+    {
+      "name": "servicos_streaming.pesquisar",
+      "title": "Pesquisar streaming",
+      "description": "Pesquisa streaming. tipo é obrigatório e aceita radio, tv, vod, camera ou podcast.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "radio",
+              "tv",
+              "vod",
+              "camera",
+              "podcast"
+            ]
+          },
+          "p": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "filtro": {
+            "type": "string",
+            "enum": [
+              "nome",
+              "descricao_curta",
+              "descricao_longa",
+              "tipo",
+              "categoria",
+              "qualidade",
+              "classificacao",
+              "tipo_stream",
+              "tudo"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "tipo"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/servicos/streaming"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/servicos/streaming"
+      }
+    },
+    {
+      "name": "servicos_streaming.verificar",
+      "title": "Verificar streaming",
+      "description": "Consulta streaming. tipo é obrigatório e aceita radio, tv, vod, camera ou podcast.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "radio",
+              "tv",
+              "vod",
+              "camera",
+              "podcast"
+            ]
+          },
+          "funcao": {
+            "type": "string",
+            "enum": [
+              "tudo",
+              "uma"
+            ]
+          },
+          "id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "tipo"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/servicos/streaming"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/servicos/streaming"
+      }
+    },
+    {
+      "name": "servicos_streaming.live_verificar",
+      "title": "Verificar streaming ao vivo",
+      "description": "Consulta o estado público do serviço de streaming ao vivo.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "funcao": {
+            "default": "tudo",
+            "type": "string",
+            "maxLength": 2048
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/servicos/streaming"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/servicos/streaming"
+      }
+    },
+    {
+      "name": "sos.listar",
+      "title": "Consultar alertas SOS",
+      "description": "Lista alertas públicos. Defina notificacaoAceita=true somente quando o usuário já tiver concedido a permissão; isso envia X-CM-SOS-PERMISSION: granted. O MCP não solicita permissão nem usa cookies.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "notificacaoAceita": {
+            "type": "boolean"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/sos"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/sos"
+      }
+    },
+    {
+      "name": "tempo.listar",
+      "title": "Consultar Tempo Macatuba",
+      "description": "Consulta informações meteorológicas. source, start e end são parâmetros opcionais aceitos pelo serviço.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "start": {
+            "type": "string",
+            "maxLength": 2048,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}(?: \\d{2}:\\d{2}:\\d{2})?$"
+          },
+          "end": {
+            "type": "string",
+            "maxLength": 2048,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}(?: \\d{2}:\\d{2}:\\d{2})?$"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://centralmacatuba/tempo"
+        },
+        "ui/resourceUri": "ui://centralmacatuba/tempo"
+      }
+    }
+  ],
+  "resources": [
+    {
+      "name": "Tempo Macatuba",
+      "uri": "ui://centralmacatuba/tempo",
+      "description": "Painel interativo de dados climáticos.",
+      "mimeType": "text/html;profile=mcp-app"
+    },
+    {
+      "name": "Serviços Macatuba",
+      "uri": "ui://centralmacatuba/servicos",
+      "description": "Catálogo interativo de serviços públicos.",
+      "mimeType": "text/html;profile=mcp-app"
+    },
+    {
+      "name": "Mapa Macatuba",
+      "uri": "ui://centralmacatuba/mapa",
+      "description": "Consulta interativa de pontos e locais.",
+      "mimeType": "text/html;profile=mcp-app"
+    },
+    {
+      "name": "Jornal Macatuba",
+      "uri": "ui://centralmacatuba/jornal",
+      "description": "Leitura das notícias publicadas.",
+      "mimeType": "text/html;profile=mcp-app"
+    },
+    {
+      "name": "Informações Macatuba",
+      "uri": "ui://centralmacatuba/informacoes",
+      "description": "Consulta de informações públicas.",
+      "mimeType": "text/html;profile=mcp-app"
+    },
+    {
+      "name": "Cursos - Serviços Macatuba",
+      "uri": "ui://centralmacatuba/servicos/cursos",
+      "description": "Consulta de cursos e conteúdos educacionais.",
+      "mimeType": "text/html;profile=mcp-app"
+    },
+    {
+      "name": "SOS Macatuba",
+      "uri": "ui://centralmacatuba/sos",
+      "description": "Consulta informativa de alertas e orientações públicas.",
+      "mimeType": "text/html;profile=mcp-app"
+    },
+    {
+      "name": "Calendário Macatuba",
+      "uri": "ui://centralmacatuba/calendario",
+      "description": "Calendário interativo com geração de calendário e consulta de eventos e datas.",
+      "mimeType": "text/html;profile=mcp-app"
+    },
+    {
+      "name": "Novidades",
+      "uri": "ui://centralmacatuba/novidades",
+      "description": "Pesquisa novidades publicadas e consulta avisos ativos.",
+      "mimeType": "text/html;profile=mcp-app"
+    },
+    {
+      "name": "Docs - Serviços Macatuba",
+      "uri": "ui://centralmacatuba/servicos/docs",
+      "description": "Pesquisa e consulta documentos publicados nos Serviços Macatuba.",
+      "mimeType": "text/html;profile=mcp-app"
+    },
+    {
+      "name": "Jogos - Serviços Macatuba",
+      "uri": "ui://centralmacatuba/servicos/jogos",
+      "description": "Pesquisa e consulta jogos do catálogo Serviços Macatuba.",
+      "mimeType": "text/html;profile=mcp-app"
+    },
+    {
+      "name": "Streaming - Serviços Macatuba",
+      "uri": "ui://centralmacatuba/servicos/streaming",
+      "description": "Consulta rádios, podcasts, TV, vídeos, câmeras e transmissões ao vivo.",
+      "mimeType": "text/html;profile=mcp-app"
+    }
+  ]
+}

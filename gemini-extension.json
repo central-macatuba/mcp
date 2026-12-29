@@ -1,0 +1,23 @@
+{
+  "name": "centralmacatuba-mcp",
+  "version": "0.1.3",
+  "description": "Servidor MCP oficial da Central Macatuba: jornal, tempo, mapa, avisos, calendário, links e serviços públicos de Macatuba/SP. Projeto independente, sem vínculo com a Prefeitura Municipal.",
+  "mcpServers": {
+    "centralmacatuba-mcp": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "--package",
+        "@centralmacatuba/mcp@0.1.3",
+        "centralmacatuba-mcp",
+        "--transport",
+        "stdio"
+      ],
+      "description": "Servidor local via STDIO (pacote npm @centralmacatuba/mcp)."
+    },
+    "centralmacatuba-mcp-worker": {
+      "httpUrl": "https://mcp.centralmacatuba.qzz.io/mcp",
+      "description": "Servidor remoto hospedado (Cloudflare Worker, Streamable HTTP), somente leitura e público."
+    }
+  }
+}

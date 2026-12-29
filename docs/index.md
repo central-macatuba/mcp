@@ -47,9 +47,15 @@ O pacote está em desenvolvimento inicial. A implantação PHP existente permane
 - [Glama — connector](https://glama.ai/mcp/connectors/io.qzz.centralmacatuba/mcp)
 - [Glama — server](https://glama.ai/mcp/servers/centralmacatuba/mcp)
 - [mcprush](https://mcprush.com/centralmacatuba/centralmacatuba-mcp)
+- [mcptry](https://mcptry.com/servers/io.qzz.centralmacatuba/mcp)
 - [MCP Central](https://mcpcentral.io/servers/io.qzz.centralmacatuba/mcp)
 - [mcpservers.org](https://mcpservers.org/pt-BR/servers/docs-mcp-centralmacatuba-qzz-io)
 - [MCP Stat](https://mcpstat.com/connections/central-macatuba-mcp-100778)
+- [LobeHub](https://lobehub.com/mcp/centralmacatuba-mcp)
+- [ConnectorCrew — servidor](https://connectorcrew.com/c/mcp-centralmacatuba-qzz-io)
+- [ConnectorCrew — diretório](https://connectorcrew.com/directory/central-macatuba)
+- [Grok Bot Directory](https://grok-bot.directory/apps/mcp-5)
+- [Grok Build Directory](https://grok-build.directory/plugins/mcp-5)
 
 ## Projeto independente
 

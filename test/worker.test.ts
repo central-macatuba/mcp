@@ -84,6 +84,39 @@ describe("Cloudflare Workers transport", () => {
     expect(origin.status).toBe(403);
   });
 
+  it("gates dev requests by exact hostname before the MCP transport", async () => {
+    const devHandler = createWorkerHandler({
+      CM_ENV: "dev",
+      CM_DEV_ALLOWED_HOSTS: "mcp.centralmacatuba.qzz.io",
+      MCP_ALLOWED_HOSTS: "mcp.centralmacatuba.qzz.io,evil.example"
+    });
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      const blocked = await devHandler(new Request("https://evil.example/mcp?token=segredo"));
+      expect(blocked.status).toBe(403);
+      expect(await blocked.json()).toEqual({ error: "dev_host_not_allowed" });
+      const allowed = await devHandler(mcpRequest("tools/list"));
+      expect(allowed.status).toBe(200);
+      const lines = log.mock.calls.map((call) => String(call[0]));
+      expect(lines).toHaveLength(2);
+      expect(lines[0]).toMatch(/^\[centralmacatuba-mcp:dev\] GET \/mcp 403 \d+ms$/);
+      expect(lines.join("\n")).not.toContain("segredo");
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("keeps prod behavior unchanged and silent", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      expect((await handler(new Request("https://evil.example/mcp"))).status).toBe(421);
+      expect((await handler(mcpRequest("tools/list"))).status).toBe(200);
+      expect(log).not.toHaveBeenCalled();
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   it("answers CORS preflight only for explicitly allowed origins", async () => {
     const response = await handler(
       new Request("https://mcp.centralmacatuba.qzz.io/mcp", {

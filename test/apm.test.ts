@@ -22,7 +22,7 @@ const manifest = parse(readFileSync(resolve(root, "apm.yml"), "utf8")) as {
 describe("APM marketplace package", () => {
   it("parses the manifest and declares the expected local and remote MCP connections", () => {
     expect(manifest.name).toBe("centralmacatuba-mcp");
-    expect(manifest.version).toBe("0.1.2");
+    expect(manifest.version).toBe("0.1.3");
     expect(manifest.dependencies.mcp).toHaveLength(2);
 
     const local = manifest.dependencies.mcp.find(({ name }) => name === "centralmacatuba-mcp");
@@ -30,7 +30,7 @@ describe("APM marketplace package", () => {
       registry: false,
       transport: "stdio",
       command: "npx",
-      args: ["--yes", "--package", "@centralmacatuba/mcp@0.1.2", "centralmacatuba-mcp", "--transport", "stdio"]
+      args: ["--yes", "--package", "@centralmacatuba/mcp@0.1.3", "centralmacatuba-mcp", "--transport", "stdio"]
     });
 
     const remote = manifest.dependencies.mcp.find(({ name }) => name === "centralmacatuba-mcp-worker");
@@ -41,18 +41,55 @@ describe("APM marketplace package", () => {
     });
   });
 
-  it("keeps the 0.1.2 release version in sync across manifests", async () => {
+  it("keeps the 0.1.3 release version in sync across manifests", async () => {
     const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")) as { version: string };
     const server = JSON.parse(readFileSync(resolve(root, "server.json"), "utf8")) as {
       version: string;
       packages: Array<{ version: string }>;
     };
+    const lhm = JSON.parse(readFileSync(resolve(root, "lhm.plugin.json"), "utf8")) as {
+      $schema?: string;
+      identifier: string;
+      version: string;
+    };
+    const gemini = JSON.parse(readFileSync(resolve(root, "gemini-extension.json"), "utf8")) as {
+      name: string;
+      version: string;
+      mcpServers: Record<string, { command?: string; args?: string[]; httpUrl?: string }>;
+    };
     const { PACKAGE_VERSION } = await import("../src/version.js");
-    expect(pkg.version).toBe("0.1.2");
-    expect(manifest.version).toBe("0.1.2");
-    expect(server.version).toBe("0.1.2");
-    expect(server.packages[0]?.version).toBe("0.1.2");
-    expect(PACKAGE_VERSION).toBe("0.1.2");
+    expect(gemini.name).toBe("centralmacatuba-mcp");
+    expect(gemini.version).toBe("0.1.3");
+    expect(gemini.mcpServers["centralmacatuba-mcp"]).toMatchObject({
+      command: "npx",
+      args: ["--yes", "--package", "@centralmacatuba/mcp@0.1.3", "centralmacatuba-mcp", "--transport", "stdio"]
+    });
+    expect(gemini.mcpServers["centralmacatuba-mcp-worker"]).toMatchObject({
+      httpUrl: "https://mcp.centralmacatuba.qzz.io/mcp"
+    });
+    expect(lhm.$schema).toBe("./lhm.plugin.schema.json");
+    expect(lhm.identifier).toBe("centralmacatuba-mcp");
+    expect(lhm.version).toBe("0.1.3");
+    expect(pkg.version).toBe("0.1.3");
+    expect(manifest.version).toBe("0.1.3");
+    expect(server.version).toBe("0.1.3");
+    expect(server.packages[0]?.version).toBe("0.1.3");
+    expect(PACKAGE_VERSION).toBe("0.1.3");
+  });
+
+  it("declares the Agent Plugins schema and explicit transports in .mcp.json", () => {
+    const mcpJson = JSON.parse(readFileSync(resolve(root, ".mcp.json"), "utf8")) as {
+      $schema?: string;
+      mcpServers: Record<string, { type?: string; command?: string; url?: string }>;
+    };
+    expect(mcpJson.$schema).toBe("https://agent-plugins.org/schemas/1.0.0/mcp.schema.json");
+    expect(mcpJson.mcpServers["centralmacatuba-mcp"]).toMatchObject({ type: "stdio", command: "npx" });
+    // "http" is the Claude Code/Cursor dialect; the canonical Agent Plugins
+    // value is "streamable-http" — kept as "http" by conscious decision.
+    expect(mcpJson.mcpServers["centralmacatuba-mcp-worker"]).toMatchObject({
+      type: "http",
+      url: "https://mcp.centralmacatuba.qzz.io/mcp"
+    });
   });
 
   it("documents the primary executable and its alias", () => {
@@ -69,7 +106,7 @@ describe("APM marketplace package", () => {
 
     for (const content of [readme, skill]) {
       expect(content).toContain("@centralmacatuba/api@0.1.1");
-      expect(content).toContain("@centralmacatuba/mcp@0.1.2");
+      expect(content).toContain("@centralmacatuba/mcp@0.1.3");
       expect(content).toContain("centralmacatuba-mcp-worker");
     }
 
