@@ -77,6 +77,18 @@ describe("registered API tool handlers", () => {
     expect(requestWithMetadata).toHaveBeenCalledWith("/api/servicos/pesquisar", { q: "cultura", campo: "nome", page: 2, limit: 50 });
   });
 
+  it("forwards mapa formato only on verificar tools and omits it when absent", async () => {
+    requestWithMetadata.mockResolvedValue({ data: { items: [] }, headers: new Headers() });
+    await call("mapa.listar", { formato: "3d" });
+    expect(requestWithMetadata).toHaveBeenLastCalledWith("/api/mapa/verificar", { formato: "3d" });
+    await call("mapa.filtrar", { tipo: "praça", formato: "360" });
+    expect(requestWithMetadata).toHaveBeenLastCalledWith("/api/mapa/verificar", { tipo: "praça", formato: "360" });
+    await call("mapa.listar", {});
+    expect(requestWithMetadata).toHaveBeenLastCalledWith("/api/mapa/verificar", {});
+    await call("mapa.pesquisar", { q: "praça", formato: "3d" });
+    expect(requestWithMetadata).toHaveBeenLastCalledWith("/api/mapa/pesquisar", { q: "praça" });
+  });
+
   it("maps explicit SOS notification consent to the OpenAPI header, never a cookie or query parameter", async () => {
     requestWithMetadata.mockResolvedValue({ items: [] });
     await call("sos.listar", { page: 2, limit: 30, notificacaoAceita: true });

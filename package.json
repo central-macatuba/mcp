@@ -83,7 +83,7 @@
     "test:worker": "pnpm build:apps && pnpm embed:apps && node scripts/run-worker-tests.mjs"
   },
   "dependencies": {
-    "@centralmacatuba/api": "0.1.1",
+    "@centralmacatuba/api": "0.1.2",
     "@centralmacatuba/status": "0.1.0",
     "@modelcontextprotocol/ext-apps": "^2.0.4",
     "@modelcontextprotocol/node": "^2.1.2",

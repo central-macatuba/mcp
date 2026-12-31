@@ -98,6 +98,13 @@ describe("public MCP tools", () => {
     expect(schema("mapa.filtrar").safeParse({ verificado: "sim" }).success).toBe(true);
     expect(schema("mapa.filtrar").safeParse({}).success).toBe(false);
     expect(schema("mapa.filtrar").safeParse({ tipo: " " }).success).toBe(false);
+    for (const formato of ["2d", "3d", "360"]) {
+      expect(schema("mapa.listar").safeParse({ formato }).success).toBe(true);
+      expect(schema("mapa.filtrar").safeParse({ tipo: "praça", formato }).success).toBe(true);
+    }
+    expect(schema("mapa.listar").safeParse({ formato: "4d" }).success).toBe(false);
+    expect(schema("mapa.filtrar").safeParse({ formato: "3d" }).success).toBe(false);
+    expect(schema("mapa.pesquisar").parse({ q: "praça", formato: "3d" })).not.toHaveProperty("formato");
   });
 
   it("requires identifying fields for lookup tools", () => {
