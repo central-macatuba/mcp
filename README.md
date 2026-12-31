@@ -4,7 +4,7 @@
 
 Servidor MCP oficial da **Central Macatuba**, escrito em TypeScript. Expõe **36 ferramentas somente leitura** e **12 MCP Apps** de consulta aos serviços públicos (jornal, tempo, mapa, avisos, calendário, links e serviços de Macatuba/SP), por meio do SDK oficial do Model Context Protocol e do SDK cliente `@centralmacatuba/api`.
 
-> **Status:** versão publicada **0.1.4**. O endpoint público `https://mcp.centralmacatuba.qzz.io/mcp` é servido por este pacote em um Cloudflare Worker (entrypoint `@centralmacatuba/mcp/worker`, custom domain no host inteiro, deploy pelo Workers Builds a partir da branch `principal`). A implementação PHP anterior permanece no repositório do site como fallback; o rollback é remover o custom domain e recriar o DNS.
+> **Status:** versão publicada **0.1.5**. O endpoint público `https://mcp.centralmacatuba.qzz.io/mcp` é servido por este pacote em um Cloudflare Worker (entrypoint `@centralmacatuba/mcp/worker`, custom domain no host inteiro, deploy pelo Workers Builds a partir da branch `principal`). A implementação PHP anterior permanece no repositório do site como fallback; o rollback é remover o custom domain e recriar o DNS.
 
 Documentação completa: [docs.mcp.centralmacatuba.qzz.io](https://docs.mcp.centralmacatuba.qzz.io/).
 
@@ -23,13 +23,13 @@ https://mcp.centralmacatuba.qzz.io/mcp
 Requer Node.js 20 ou superior. O executável principal é `centralmacatuba-mcp`; `cm-mcp` é um alias para o mesmo comando. Ambos aceitam `--transport stdio` (padrão) e `--transport http`.
 
 ```bash
-npx --yes --package @centralmacatuba/mcp@0.1.4 centralmacatuba-mcp --transport stdio
+npx --yes --package @centralmacatuba/mcp@0.1.5 centralmacatuba-mcp --transport stdio
 ```
 
 Ou instale o pacote no seu projeto:
 
 ```bash
-pnpm add @centralmacatuba/mcp@0.1.4
+pnpm add @centralmacatuba/mcp@0.1.5
 ```
 
 ### Gemini CLI
@@ -44,7 +44,7 @@ O [`gemini-extension.json`](./gemini-extension.json) declara os dois servidores:
 
 O repositório inclui um manifesto APM ([`apm.yml`](./apm.yml)) e uma skill instalável em `.apm/skills/centralmacatuba-mcp/`. A integração declara duas conexões MCP:
 
-- `centralmacatuba-mcp`: pacote TypeScript local via STDIO, iniciado pelo executável principal `centralmacatuba-mcp` (com alias `cm-mcp`) via `npx --package @centralmacatuba/mcp@0.1.4`, publicado no npm sobre o SDK `@centralmacatuba/api@0.1.2`.
+- `centralmacatuba-mcp`: pacote TypeScript local via STDIO, iniciado pelo executável principal `centralmacatuba-mcp` (com alias `cm-mcp`) via `npx --package @centralmacatuba/mcp@0.1.5`, publicado no npm sobre o SDK `@centralmacatuba/api@0.1.2`.
 - `centralmacatuba-mcp-worker`: implementação de produção em Cloudflare Worker via Streamable HTTP em `https://mcp.centralmacatuba.qzz.io/mcp`.
 
 Instale pelo catálogo `centralmacatuba/agent-marketplace` como `centralmacatuba-mcp`. As duas conexões expõem as mesmas ferramentas; escolha uma por operação para evitar chamadas duplicadas. A configuração APM não publica o pacote npm nem altera o endpoint de produção.
@@ -112,7 +112,7 @@ Requisitos: Node.js 20 ou superior; pnpm 12.12.1 para desenvolvimento; MCP TypeS
 
 ## Distribuição e manifestos
 
-O pacote local e o servidor remoto são modalidades de distribuição do servidor Central Macatuba MCP e compartilham o identificador oficial `io.qzz.centralmacatuba/mcp`. Os manifestos versionados neste repositório, todos alinhados à versão publicada (0.1.4) e travados por teste:
+O pacote local e o servidor remoto são modalidades de distribuição do servidor Central Macatuba MCP e compartilham o identificador oficial `io.qzz.centralmacatuba/mcp`. Os manifestos versionados neste repositório, todos alinhados à versão publicada (0.1.5) e travados por teste:
 
 - [`server.json`](./server.json) — MCP Registry: distribuição híbrida, instalação npm via STDIO e conexão remota Streamable HTTP. O pacote declara o mesmo identificador em `mcpName` para comprovar a propriedade do pacote npm no registro.
 - [`apm.yml`](./apm.yml) e [`.mcp.json`](./.mcp.json) — APM / Agent Plugin, com as duas conexões (local e Worker).

@@ -22,7 +22,7 @@ const manifest = parse(readFileSync(resolve(root, "apm.yml"), "utf8")) as {
 describe("APM marketplace package", () => {
   it("parses the manifest and declares the expected local and remote MCP connections", () => {
     expect(manifest.name).toBe("centralmacatuba-mcp");
-    expect(manifest.version).toBe("0.1.4");
+    expect(manifest.version).toBe("0.1.5");
     expect(manifest.dependencies.mcp).toHaveLength(2);
 
     const local = manifest.dependencies.mcp.find(({ name }) => name === "centralmacatuba-mcp");
@@ -30,7 +30,7 @@ describe("APM marketplace package", () => {
       registry: false,
       transport: "stdio",
       command: "npx",
-      args: ["--yes", "--package", "@centralmacatuba/mcp@0.1.4", "centralmacatuba-mcp", "--transport", "stdio"]
+      args: ["--yes", "--package", "@centralmacatuba/mcp@0.1.5", "centralmacatuba-mcp", "--transport", "stdio"]
     });
 
     const remote = manifest.dependencies.mcp.find(({ name }) => name === "centralmacatuba-mcp-worker");
@@ -41,7 +41,7 @@ describe("APM marketplace package", () => {
     });
   });
 
-  it("keeps the 0.1.4 release version in sync across manifests", async () => {
+  it("keeps the 0.1.5 release version in sync across manifests", async () => {
     const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")) as { version: string };
     const server = JSON.parse(readFileSync(resolve(root, "server.json"), "utf8")) as {
       version: string;
@@ -59,22 +59,22 @@ describe("APM marketplace package", () => {
     };
     const { PACKAGE_VERSION } = await import("../src/version.js");
     expect(gemini.name).toBe("centralmacatuba-mcp");
-    expect(gemini.version).toBe("0.1.4");
+    expect(gemini.version).toBe("0.1.5");
     expect(gemini.mcpServers["centralmacatuba-mcp"]).toMatchObject({
       command: "npx",
-      args: ["--yes", "--package", "@centralmacatuba/mcp@0.1.4", "centralmacatuba-mcp", "--transport", "stdio"]
+      args: ["--yes", "--package", "@centralmacatuba/mcp@0.1.5", "centralmacatuba-mcp", "--transport", "stdio"]
     });
     expect(gemini.mcpServers["centralmacatuba-mcp-worker"]).toMatchObject({
       httpUrl: "https://mcp.centralmacatuba.qzz.io/mcp"
     });
     expect(lhm.$schema).toBe("./lhm.plugin.schema.json");
     expect(lhm.identifier).toBe("centralmacatuba-mcp");
-    expect(lhm.version).toBe("0.1.4");
-    expect(pkg.version).toBe("0.1.4");
-    expect(manifest.version).toBe("0.1.4");
-    expect(server.version).toBe("0.1.4");
-    expect(server.packages[0]?.version).toBe("0.1.4");
-    expect(PACKAGE_VERSION).toBe("0.1.4");
+    expect(lhm.version).toBe("0.1.5");
+    expect(pkg.version).toBe("0.1.5");
+    expect(manifest.version).toBe("0.1.5");
+    expect(server.version).toBe("0.1.5");
+    expect(server.packages[0]?.version).toBe("0.1.5");
+    expect(PACKAGE_VERSION).toBe("0.1.5");
   });
 
   it("declares the Agent Plugins schema and explicit transports in .mcp.json", () => {
@@ -106,7 +106,7 @@ describe("APM marketplace package", () => {
 
     for (const content of [readme, skill]) {
       expect(content).toContain("@centralmacatuba/api@0.1.2");
-      expect(content).toContain("@centralmacatuba/mcp@0.1.4");
+      expect(content).toContain("@centralmacatuba/mcp@0.1.5");
       expect(content).toContain("centralmacatuba-mcp-worker");
     }
 
