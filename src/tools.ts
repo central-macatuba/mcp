@@ -3,6 +3,14 @@ import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import * as z from "zod/v4";
 import type { AppResourceUri } from "./apps.js";
 import type { CentralMacatubaSDK, PublicEndpoint } from "@centralmacatuba/api";
+import {
+  fetchMonitorServices,
+  fetchUpptimeServices,
+  filterServices,
+  overallServiceState,
+  type PublicServiceStatus,
+  type StatusGroup
+} from "@centralmacatuba/status";
 
 const text = z.string().max(2048);
 const positiveId = z.number().int().positive();
@@ -126,7 +134,10 @@ interface ToolDefinition {
   name: string;
   title: string;
   description: string;
-  endpoint: PublicEndpoint;
+  /** Rota da API pública; ausente em ferramentas de outra fonte pública (status). */
+  endpoint?: PublicEndpoint;
+  /** Fonte pública alternativa, quando a ferramenta não usa a API. */
+  source?: string;
   inputSchema: z.ZodObject<z.ZodRawShape>;
   fixedQuery?: ToolQuery;
   appUri?: AppResourceUri;
@@ -168,6 +179,7 @@ const tools: ToolDefinition[] = [
   { name: "servicos_streaming.verificar", appUri: "ui://centralmacatuba/servicos/streaming", title: "Verificar streaming", description: "Consulta streaming. tipo é obrigatório e aceita radio, tv, vod, camera ou podcast.", endpoint: "/api/servicos/streaming/verificar", inputSchema: verifyStreaming },
   { name: "servicos_streaming.live_verificar", appUri: "ui://centralmacatuba/servicos/streaming", title: "Verificar streaming ao vivo", description: "Consulta o estado público do serviço de streaming ao vivo.", endpoint: "/api/servicos/streaming/live/verificar", inputSchema: queryInput(z.object({ funcao: text.default("tudo") })) },
   { name: "sos.listar", appUri: "ui://centralmacatuba/sos", title: "Consultar alertas SOS", description: "Lista alertas públicos. Defina notificacaoAceita=true somente quando o usuário já tiver concedido a permissão; isso envia X-CM-SOS-PERMISSION: granted. O MCP não solicita permissão nem usa cookies.", endpoint: "/api/sos/listar_alertas", inputSchema: queryInput(z.object({ ...pagination, notificacaoAceita: z.boolean().optional() })), requestHeaders: (args) => args.notificacaoAceita === true ? { "X-CM-SOS-PERMISSION": "granted" } : undefined },
+  { name: "status.verificar", title: "Verificar estado dos serviços", description: "Consulta o estado público dos serviços da Central Macatuba (Upptime e WebSocket Monitor, via @centralmacatuba/status). grupo filtra os monitores do Upptime (core, host, mcraft ou all; padrão all) e servico filtra por texto em id, nome ou URL. Estados: operational, degraded, down, maintenance, unknown ou disabled; dado ausente ou velho demais é unknown com stale=true, nunca indisponibilidade inventada.", source: "Upptime + WebSocket Monitor (@centralmacatuba/status)", inputSchema: queryInput(z.object({ grupo: z.enum(["core", "host", "mcraft", "all"]).optional(), servico: text.max(200).optional() })) },
   { name: "tempo.listar", appUri: "ui://centralmacatuba/tempo", title: "Consultar Tempo Macatuba", description: "Consulta informações meteorológicas. source, start e end são parâmetros opcionais aceitos pelo serviço.", endpoint: "/api/tempo/verificar", inputSchema: queryInput(z.object({
     source: text.max(50).optional(),
     start: text.regex(/^\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2}:\d{2})?$/).optional(),
@@ -251,7 +263,36 @@ function jsonText(value: unknown): string {
  * Invalid arguments, API failures, and oversized or unsupported results become
  * isError responses; API failures omit error details except a numeric HTTP status.
  */
-export function registerApiTools(server: McpServer, api: CentralMacatubaSDK): void {
+/** Consulta de estado injetável para testes; o padrão usa o SDK de status. */
+export type StatusFetcher = (grupo: StatusGroup, servico?: string) => Promise<Record<string, unknown>>;
+
+async function fetchPublicStatus(grupo: StatusGroup, servico?: string): Promise<Record<string, unknown>> {
+  const [upptime, monitor] = await Promise.allSettled([
+    fetchUpptimeServices(grupo),
+    fetchMonitorServices()
+  ]);
+  const services: PublicServiceStatus[] = [
+    ...(upptime.status === "fulfilled" ? upptime.value : []),
+    ...(monitor.status === "fulfilled" ? monitor.value : [])
+  ];
+  const filtered = servico?.trim() ? filterServices(services, servico) : services;
+  const unavailableSources = [
+    ...(upptime.status === "rejected" ? ["upptime"] : []),
+    ...(monitor.status === "rejected" ? ["websocket-monitor"] : [])
+  ];
+  return {
+    overallState: overallServiceState(filtered),
+    total: filtered.length,
+    services: filtered,
+    ...(unavailableSources.length ? { unavailableSources } : {})
+  };
+}
+
+export function registerApiTools(
+  server: McpServer,
+  api: CentralMacatubaSDK,
+  statusFetcher: StatusFetcher = fetchPublicStatus
+): void {
   for (const definition of tools) {
     const handler = async (rawArgs: unknown) => {
       let args: ToolQuery;
@@ -265,6 +306,24 @@ export function registerApiTools(server: McpServer, api: CentralMacatubaSDK): vo
       }
 
       try {
+        if (definition.name === "status.verificar") {
+          const result = await statusFetcher(
+            (args.grupo as StatusGroup | undefined) ?? "all",
+            typeof args.servico === "string" ? args.servico : undefined
+          );
+          const serialized = jsonText(result);
+          if (serialized.length > MAX_TOOL_OUTPUT_CHARS) {
+            return {
+              isError: true,
+              content: [{ type: "text" as const, text: "A resposta excedeu o limite de tamanho permitido para uma ferramenta MCP." }]
+            };
+          }
+          return {
+            content: [{ type: "text" as const, text: serialized }],
+            structuredContent: result
+          };
+        }
+        if (!definition.endpoint) throw new Error("Ferramenta sem rota pública.");
         // A rota é estática, os argumentos seguem schemas Zod derivados do OpenAPI,
         // e o SDK ainda valida a allowlist pública antes de enviar a requisição.
         const requestWithMetadata = api.requestWithMetadata.bind(api) as unknown as (
@@ -330,7 +389,7 @@ export function registerApiTools(server: McpServer, api: CentralMacatubaSDK): vo
         const statusText = typeof status === "number" ? ` (HTTP ${status})` : "";
         return {
           isError: true,
-          content: [{ type: "text" as const, text: `A consulta à API pública falhou${statusText}. Verifique os parâmetros ou tente novamente mais tarde.` }]
+          content: [{ type: "text" as const, text: definition.name === "status.verificar" ? "A consulta ao estado público dos serviços falhou. Tente novamente mais tarde." : `A consulta à API pública falhou${statusText}. Verifique os parâmetros ou tente novamente mais tarde.` }]
         };
       }
     };
@@ -355,4 +414,4 @@ export function registerApiTools(server: McpServer, api: CentralMacatubaSDK): vo
 
 export const registeredToolNames = tools.map(({ name }) => name);
 export const registeredToolSchemas = Object.fromEntries(tools.map(({ name, inputSchema }) => [name, inputSchema]));
-export const registeredToolDefinitions = tools.map(({ name, title, description, endpoint, fixedQuery, appUri, inputSchema }) => ({ name, title, description, endpoint, fixedQuery, appUri, inputSchema }));
+export const registeredToolDefinitions = tools.map(({ name, title, description, endpoint, source, fixedQuery, appUri, inputSchema }) => ({ name, title, description, endpoint, source, fixedQuery, appUri, inputSchema }));

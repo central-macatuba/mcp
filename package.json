@@ -84,6 +84,7 @@
   },
   "dependencies": {
     "@centralmacatuba/api": "0.1.1",
+    "@centralmacatuba/status": "0.1.0",
     "@modelcontextprotocol/ext-apps": "^2.0.4",
     "@modelcontextprotocol/node": "^2.1.2",
     "@modelcontextprotocol/server": "^2.4.0",

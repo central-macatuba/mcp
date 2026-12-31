@@ -26,7 +26,7 @@ try {
   const { tools } = await client.listTools();
   const toolNames = new Set(tools.map(({ name }) => name));
 
-  assert.equal(tools.length, 35, "The installed package should expose all 35 public tools.");
+  assert.equal(tools.length, 36, "The installed package should expose all 36 public tools.");
   assert.ok(toolNames.has("ping"), "The MCP client should discover the ping tool.");
   assert.ok(toolNames.has("calendario.gerar"), "The MCP client should discover calendar generation.");
 

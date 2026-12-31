@@ -13,14 +13,16 @@ type Handler = (args: unknown) => Promise<ToolResult>;
 describe("registered API tool handlers", () => {
   const handlers = new Map<string, Handler>();
   const requestWithMetadata = vi.fn();
+  const statusFetcher = vi.fn();
 
   beforeEach(() => {
     handlers.clear();
     requestWithMetadata.mockReset();
+    statusFetcher.mockReset();
     const server = {
       registerTool: (name: string, _config: unknown, handler: Handler) => handlers.set(name, handler)
     } as unknown as McpServer;
-    registerApiTools(server, { requestWithMetadata } as unknown as CentralMacatubaSDK);
+    registerApiTools(server, { requestWithMetadata } as unknown as CentralMacatubaSDK, statusFetcher);
   });
 
   async function call(name: string, args: unknown = {}) {
@@ -38,6 +40,35 @@ describe("registered API tool handlers", () => {
       content: [{ type: "text", text: JSON.stringify({ items: ["example"] }, null, 2) }],
       structuredContent: { items: ["example"] }
     });
+  });
+
+  it("answers status.verificar from the status SDK without calling the public API", async () => {
+    const payload = {
+      overallState: "degraded",
+      total: 1,
+      services: [{ id: "site", name: "Site", state: "degraded", stale: false }]
+    };
+    statusFetcher.mockResolvedValue(payload);
+    const result = await call("status.verificar", { grupo: "core", servico: "site" });
+    expect(statusFetcher).toHaveBeenCalledWith("core", "site");
+    expect(requestWithMetadata).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
+      structuredContent: payload
+    });
+    await call("status.verificar", {});
+    expect(statusFetcher).toHaveBeenLastCalledWith("all", undefined);
+  });
+
+  it("sanitizes status.verificar failures and rejects an invalid group", async () => {
+    statusFetcher.mockRejectedValue(new Error("detalhe interno da fonte"));
+    expect(await call("status.verificar", {})).toEqual({
+      isError: true,
+      content: [{ type: "text", text: "A consulta ao estado público dos serviços falhou. Tente novamente mais tarde." }]
+    });
+    statusFetcher.mockClear();
+    expect((await call("status.verificar", { grupo: "tudo" })).isError).toBe(true);
+    expect(statusFetcher).not.toHaveBeenCalled();
   });
 
   it("forwards the new paginated services search contract", async () => {

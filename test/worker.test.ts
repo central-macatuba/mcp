@@ -40,7 +40,7 @@ async function rpc(response: Response) {
 describe("Cloudflare Workers transport", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("lists the full 35-tool catalog over the Worker handler", async () => {
+  it("lists the full 36-tool catalog over the Worker handler", async () => {
     const names: string[] = [];
     let cursor: string | undefined;
     do {
@@ -51,7 +51,7 @@ describe("Cloudflare Workers transport", () => {
       names.push(...(body.result?.tools ?? []).map((tool) => tool.name));
       cursor = body.result?.nextCursor;
     } while (cursor);
-    expect(names).toHaveLength(35);
+    expect(names).toHaveLength(36);
     expect(new Set(names)).toEqual(new Set(registeredToolNames));
   });
 

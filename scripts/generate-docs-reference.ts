@@ -16,7 +16,7 @@ const lines = [
 for (const tool of registeredToolDefinitions) {
   lines.push(`## ${tool.name}`, "");
   lines.push(tool.description, "");
-  lines.push(`- **Rota pública:** \`${tool.endpoint}\``);
+  lines.push(tool.endpoint ? `- **Rota pública:** \`${tool.endpoint}\`` : `- **Fonte pública:** ${tool.source}`);
   if (tool.fixedQuery) lines.push(`- **Parâmetros fixos:** \`${JSON.stringify(tool.fixedQuery)}\``);
   if (tool.appUri) lines.push(`- **MCP App:** \`${tool.appUri}\``);
   lines.push("", "### Schema de entrada", "", "```json");
