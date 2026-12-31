@@ -2,7 +2,7 @@
 
 Esta página é gerada a partir das definições registradas em `src/tools.ts`. Não edite manualmente; altere a definição da ferramenta e execute `pnpm docs:generate`.
 
-Total de ferramentas: **35**.
+Total de ferramentas: **36**.
 
 ## ping
 
@@ -1194,6 +1194,37 @@ Lista alertas públicos. Defina notificacaoAceita=true somente quando o usuário
     },
     "notificacaoAceita": {
       "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}
+```
+
+## status.verificar
+
+Consulta o estado público dos serviços da Central Macatuba (Upptime e WebSocket Monitor, via @centralmacatuba/status). grupo filtra os monitores do Upptime (core, host, mcraft ou all; padrão all) e servico filtra por texto em id, nome ou URL. Estados: operational, degraded, down, maintenance, unknown ou disabled; dado ausente ou velho demais é unknown com stale=true, nunca indisponibilidade inventada.
+
+- **Fonte pública:** Upptime + WebSocket Monitor (@centralmacatuba/status)
+
+### Schema de entrada
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "grupo": {
+      "type": "string",
+      "enum": [
+        "core",
+        "host",
+        "mcraft",
+        "all"
+      ]
+    },
+    "servico": {
+      "type": "string",
+      "maxLength": 200
     }
   },
   "additionalProperties": false

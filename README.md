@@ -2,7 +2,7 @@
 
 [![Central Macatuba - MCP — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/io-qzz-centralmacatuba-mcp?utm_source=badge) [![Central Macatuba MCP connector](https://glama.ai/mcp/connectors/io.qzz.centralmacatuba/mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.qzz.centralmacatuba/mcp) [![Central Macatuba MCP on mcprush](https://mcprush.com/badge/centralmacatuba-mcp/score.svg)](https://mcprush.com/centralmacatuba/centralmacatuba-mcp) [![Central Macatuba MCP on mcptry](https://mcptry.com/badge/io.qzz.centralmacatuba/mcp)](https://mcptry.com/servers/io.qzz.centralmacatuba/mcp) [![Central Macatuba MCP on LobeHub](https://lobehub.com/badge/mcp/centralmacatuba-mcp)](https://lobehub.com/mcp/centralmacatuba-mcp)
 
-Servidor MCP oficial da **Central Macatuba**, escrito em TypeScript. Expõe **35 ferramentas somente leitura** e **12 MCP Apps** de consulta aos serviços públicos (jornal, tempo, mapa, avisos, calendário, links e serviços de Macatuba/SP), por meio do SDK oficial do Model Context Protocol e do SDK cliente `@centralmacatuba/api`.
+Servidor MCP oficial da **Central Macatuba**, escrito em TypeScript. Expõe **36 ferramentas somente leitura** e **12 MCP Apps** de consulta aos serviços públicos (jornal, tempo, mapa, avisos, calendário, links e serviços de Macatuba/SP), por meio do SDK oficial do Model Context Protocol e do SDK cliente `@centralmacatuba/api`.
 
 > **Status:** versão publicada **0.1.3**. O endpoint público `https://mcp.centralmacatuba.qzz.io/mcp` é servido por este pacote em um Cloudflare Worker (entrypoint `@centralmacatuba/mcp/worker`, custom domain no host inteiro, deploy pelo Workers Builds a partir da branch `principal`). A implementação PHP anterior permanece no repositório do site como fallback; o rollback é remover o custom domain e recriar o DNS.
 
@@ -65,7 +65,7 @@ Consulte [configuração de clientes](docs/clientes.md) para exemplos de conexã
 
 ## Ferramentas
 
-As 35 ferramentas são somente leitura e mapeiam para endpoints presentes na allowlist do SDK público. Consulte a [matriz de compatibilidade](docs/compatibilidade.md) para ver o que foi preservado, redesenhado ou excluído da implementação PHP anterior.
+As 36 ferramentas são somente leitura: 35 mapeiam para endpoints presentes na allowlist do SDK público e `status.verificar` consulta o estado público dos serviços via `@centralmacatuba/status` (Upptime + WebSocket Monitor). Consulte a [matriz de compatibilidade](docs/compatibilidade.md) para ver o que foi preservado, redesenhado ou excluído da implementação PHP anterior.
 
 Os argumentos das ferramentas são recebidos no nível superior, preservando os contratos legados quando há equivalência. Os schemas acompanham o contrato público OpenAPI 1.1.2, incluindo paginação `page`/`limit`, o endpoint específico de pesquisa do catálogo de serviços e o cabeçalho HTTP de autorização SOS. Campos de texto são limitados a 2.048 caracteres e respostas MCP a 100.000 caracteres. O servidor não aceita caminhos arbitrários nem nomes de endpoint fornecidos pelo cliente.
 

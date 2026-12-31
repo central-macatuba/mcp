@@ -30,19 +30,22 @@ describe("public MCP tools", () => {
       "servicos_docs.pesquisar", "servicos_docs.verificar",
       "servicos_jogos.pesquisar", "servicos_jogos.verificar",
       "servicos_streaming.pesquisar", "servicos_streaming.verificar",
-      "servicos_streaming.live_verificar", "sos.listar", "tempo.listar"
+      "servicos_streaming.live_verificar", "sos.listar", "status.verificar", "tempo.listar"
     ]) expect(registeredToolNames).toContain(name);
   });
 
   it("uses only endpoints in the public SDK allowlist", () => {
     const allowed = new Set<string>(PUBLIC_ENDPOINTS);
-    for (const tool of registeredToolDefinitions) expect(allowed.has(tool.endpoint)).toBe(true);
+    for (const tool of registeredToolDefinitions) {
+      if (tool.endpoint) expect(allowed.has(tool.endpoint)).toBe(true);
+      else expect(tool.source).toBeTruthy();
+    }
   });
 
   it("does not expose administrative or unsupported operations", () => {
     for (const name of [
       "newsletter.verificar", "paginas.listar_dominios", "paginas.gerenciar",
-      "servicos_wiki.listar", "comunicacao.pesquisar", "status.verificar", "tags.verificar"
+      "servicos_wiki.listar", "comunicacao.pesquisar", "tags.verificar"
     ]) expect(registeredToolNames).not.toContain(name);
   });
 
