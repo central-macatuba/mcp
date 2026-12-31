@@ -133,10 +133,58 @@ const serviceByIdOrName = queryInput(z.object({
   nome: text.optional()
 }).refine((value) => value.id !== undefined || Boolean(value.nome?.trim()), "Informe id ou nome."));
 
+/**
+ * Schema de saída do envelope variável da API pública: os campos conhecidos
+ * são opcionais e campos adicionais são preservados (loose), sem inventar
+ * estrutura que a API não garante. `data` cobre resultados não-objeto
+ * embrulhados pelo handler e `pagination` vem dos headers de paginação.
+ */
+const apiEnvelopeOutput = z.looseObject({
+  status: z.string().optional(),
+  total: z.number().optional(),
+  dados: z.unknown().optional(),
+  data: z.unknown().optional(),
+  pagination: z.looseObject({
+    page: z.number().optional(),
+    limit: z.number().optional(),
+    total: z.number().optional(),
+    totalPages: z.number().optional(),
+    hasNextPage: z.boolean().optional(),
+    hasPreviousPage: z.boolean().optional()
+  }).optional()
+});
+
+/** Saída de calendario.gerar: envelope JSON ou metadados do arquivo binário. */
+const calendarOutput = z.looseObject({
+  status: z.string().optional(),
+  total: z.number().optional(),
+  dados: z.unknown().optional(),
+  data: z.unknown().optional(),
+  ano: z.number().optional(),
+  formato: z.enum(["json", "pdf", "png"]).optional(),
+  url: z.string().optional(),
+  mimeType: z.enum(["application/pdf", "image/png"]).optional()
+});
+
+/** Saída fiel de status.verificar, conforme o SDK @centralmacatuba/status. */
+const statusOutput = z.looseObject({
+  overallState: z.enum(["operational", "degraded", "down", "maintenance", "unknown", "disabled"]),
+  total: z.number().int().nonnegative(),
+  services: z.array(z.looseObject({
+    id: z.string().optional(),
+    name: z.string().optional(),
+    state: z.enum(["operational", "degraded", "down", "maintenance", "unknown", "disabled"]).optional(),
+    stale: z.boolean().optional()
+  })),
+  unavailableSources: z.array(z.enum(["upptime", "websocket-monitor"])).optional()
+});
+
 interface ToolDefinition {
   name: string;
   title: string;
   description: string;
+  /** Schema de saída; padrão é o envelope da API pública. */
+  outputSchema?: z.ZodObject<z.ZodRawShape>;
   /** Rota da API pública; ausente em ferramentas de outra fonte pública (status). */
   endpoint?: PublicEndpoint;
   /** Fonte pública alternativa, quando a ferramenta não usa a API. */
@@ -151,7 +199,7 @@ const tools: ToolDefinition[] = [
   { name: "ping", title: "Verificar disponibilidade", description: "Verifica a disponibilidade do gateway público da Central Macatuba.", endpoint: "/", inputSchema: noInput },
   { name: "avisos.verificar", appUri: "ui://centralmacatuba/novidades", title: "Consultar avisos", description: "Consulta avisos ativos publicados pela Central Macatuba.", endpoint: "/api/avisos/verificar", inputSchema: noInput },
   { name: "calendario.verificar", appUri: "ui://centralmacatuba/calendario", title: "Consultar calendário", description: "Consulta o calendário público. data, quando informada, deve usar AAAA-MM-DD.", endpoint: "/api/calendario/verificar", inputSchema: queryInput(z.object({ data: text.regex(/^\d{4}-\d{2}-\d{2}$/).optional(), ...pagination })) },
-  { name: "calendario.gerar", appUri: "ui://centralmacatuba/calendario", title: "Gerar calendário", description: "Gera o calendário no formato JSON, PDF ou PNG. O formato padrão é JSON; informe o ano quando desejar um calendário específico. Para PDF ou PNG, retorno=blob (padrão) devolve o arquivo incorporado e retorno=url devolve JSON com a URL pública padronizada do arquivo.", endpoint: "/api/calendario/gerar", inputSchema: queryInput(z.object({ ano: z.number().int().min(1).max(9999).optional(), formato: z.enum(["json", "pdf", "png"]).optional(), retorno: z.enum(["blob", "url"]).optional() }).refine((value) => value.retorno !== "url" || value.formato === "pdf" || value.formato === "png", "Informe formato=pdf ou formato=png quando retorno=url.")) },
+  { name: "calendario.gerar", appUri: "ui://centralmacatuba/calendario", title: "Gerar calendário", description: "Gera o calendário no formato JSON, PDF ou PNG. O formato padrão é JSON; informe o ano quando desejar um calendário específico. Para PDF ou PNG, retorno=blob (padrão) devolve o arquivo incorporado e retorno=url devolve JSON com a URL pública padronizada do arquivo.", endpoint: "/api/calendario/gerar", outputSchema: calendarOutput, inputSchema: queryInput(z.object({ ano: z.number().int().min(1).max(9999).optional(), formato: z.enum(["json", "pdf", "png"]).optional(), retorno: z.enum(["blob", "url"]).optional() }).refine((value) => value.retorno !== "url" || value.formato === "pdf" || value.formato === "png", "Informe formato=pdf ou formato=png quando retorno=url.")) },
   { name: "dominios.verificar", title: "Verificar domínios", description: "Consulta informações públicas de domínios disponibilizadas pela API.", endpoint: "/api/dominios/verificar", inputSchema: noInput },
   { name: "informacoes.listar", appUri: "ui://centralmacatuba/informacoes", title: "Listar informações", description: "Lista as informações públicas cadastradas com paginação por page e limit.", endpoint: "/api/informacoes/verificar", inputSchema: queryInput(z.object({ ...pagination })), fixedQuery: { funcao: "tudo" } },
   { name: "informacoes.obter", title: "Obter informação", description: "Obtém uma informação pública por id ou nome; informe pelo menos um deles.", endpoint: "/api/informacoes/verificar", inputSchema: infoByIdOrName, fixedQuery: { funcao: "uma" } },
@@ -182,7 +230,7 @@ const tools: ToolDefinition[] = [
   { name: "servicos_streaming.verificar", appUri: "ui://centralmacatuba/servicos/streaming", title: "Verificar streaming", description: "Consulta streaming. tipo é obrigatório e aceita radio, tv, vod, camera ou podcast.", endpoint: "/api/servicos/streaming/verificar", inputSchema: verifyStreaming },
   { name: "servicos_streaming.live_verificar", appUri: "ui://centralmacatuba/servicos/streaming", title: "Verificar streaming ao vivo", description: "Consulta o estado público do serviço de streaming ao vivo.", endpoint: "/api/servicos/streaming/live/verificar", inputSchema: queryInput(z.object({ funcao: text.default("tudo") })) },
   { name: "sos.listar", appUri: "ui://centralmacatuba/sos", title: "Consultar alertas SOS", description: "Lista alertas públicos. Defina notificacaoAceita=true somente quando o usuário já tiver concedido a permissão; isso envia X-CM-SOS-PERMISSION: granted. O MCP não solicita permissão nem usa cookies.", endpoint: "/api/sos/listar_alertas", inputSchema: queryInput(z.object({ ...pagination, notificacaoAceita: z.boolean().optional() })), requestHeaders: (args) => args.notificacaoAceita === true ? { "X-CM-SOS-PERMISSION": "granted" } : undefined },
-  { name: "status.verificar", title: "Verificar estado dos serviços", description: "Consulta o estado público dos serviços da Central Macatuba (Upptime e WebSocket Monitor, via @centralmacatuba/status). grupo filtra os monitores do Upptime (core, host, mcraft ou all; padrão all) e servico filtra por texto em id, nome ou URL. Estados: operational, degraded, down, maintenance, unknown ou disabled; dado ausente ou velho demais é unknown com stale=true, nunca indisponibilidade inventada.", source: "Upptime + WebSocket Monitor (@centralmacatuba/status)", inputSchema: queryInput(z.object({ grupo: z.enum(["core", "host", "mcraft", "all"]).optional(), servico: text.max(200).optional() })) },
+  { name: "status.verificar", title: "Verificar estado dos serviços", description: "Consulta o estado público dos serviços da Central Macatuba (Upptime e WebSocket Monitor, via @centralmacatuba/status). grupo filtra os monitores do Upptime (core, host, mcraft ou all; padrão all) e servico filtra por texto em id, nome ou URL. Estados: operational, degraded, down, maintenance, unknown ou disabled; dado ausente ou velho demais é unknown com stale=true, nunca indisponibilidade inventada.", source: "Upptime + WebSocket Monitor (@centralmacatuba/status)", outputSchema: statusOutput, inputSchema: queryInput(z.object({ grupo: z.enum(["core", "host", "mcraft", "all"]).optional(), servico: text.max(200).optional() })) },
   { name: "tempo.listar", appUri: "ui://centralmacatuba/tempo", title: "Consultar Tempo Macatuba", description: "Consulta informações meteorológicas. source, start e end são parâmetros opcionais aceitos pelo serviço.", endpoint: "/api/tempo/verificar", inputSchema: queryInput(z.object({
     source: text.max(50).optional(),
     start: text.regex(/^\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2}:\d{2})?$/).optional(),
@@ -353,7 +401,12 @@ export function registerApiTools(
               content: await createCalendarFileContent(
                 result,
                 typeof args.ano === "number" ? args.ano : undefined
-              )
+              ),
+              structuredContent: {
+                ...(typeof args.ano === "number" ? { ano: args.ano } : {}),
+                ...(args.formato === "pdf" || args.formato === "png" ? { formato: args.formato } : {}),
+                mimeType: result.type.split(";")[0]?.trim().toLowerCase()
+              }
             };
           } catch (error) {
             return {
@@ -401,6 +454,7 @@ export function registerApiTools(
       title: definition.title,
       description: definition.description,
       inputSchema: definition.inputSchema,
+      outputSchema: definition.outputSchema ?? apiEnvelopeOutput,
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false }
     };
 
@@ -416,5 +470,6 @@ export function registerApiTools(
 }
 
 export const registeredToolNames = tools.map(({ name }) => name);
+export const registeredToolOutputSchemas = Object.fromEntries(tools.map(({ name, outputSchema }) => [name, outputSchema ?? apiEnvelopeOutput]));
 export const registeredToolSchemas = Object.fromEntries(tools.map(({ name, inputSchema }) => [name, inputSchema]));
 export const registeredToolDefinitions = tools.map(({ name, title, description, endpoint, source, fixedQuery, appUri, inputSchema }) => ({ name, title, description, endpoint, source, fixedQuery, appUri, inputSchema }));
