@@ -34,10 +34,12 @@ const searchInfo = queryInput(z.object({
   filtro: z.enum(["nome", "tipo", "bairro", "zona"]).optional(),
   ...pagination
 }));
+const mapFormat = z.enum(["2d", "3d", "360"]).optional();
 const mapList = queryInput(z.object({
   tipo: text.optional(),
   criador: text.optional(),
   verificado: text.optional(),
+  formato: mapFormat,
   ...pagination
 }));
 const searchJournal = queryInput(z.object({
@@ -65,8 +67,9 @@ const filterMap = queryInput(z.object({
   tipo: text.optional(),
   criador: text.optional(),
   verificado: text.optional(),
+  formato: mapFormat,
   ...pagination
-}).refine((value) => Object.entries(value).some(([key, item]) => key !== "page" && key !== "limit" && typeof item === "string" && item.trim().length > 0), "Informe ao menos um filtro."));
+}).refine((value) => Object.entries(value).some(([key, item]) => key !== "page" && key !== "limit" && key !== "formato" && typeof item === "string" && item.trim().length > 0), "Informe ao menos um filtro."));
 const searchLinks = queryInput(z.object({ termo: text.optional(), ...pagination }));
 const verifyLinks = queryInput(z.object({
   funcao: z.enum(["tudo", "uma"]).optional(),
@@ -158,8 +161,8 @@ const tools: ToolDefinition[] = [
   { name: "jornal.pesquisar", title: "Pesquisar no Jornal", description: "Pesquisa publicações no Jornal Macatuba. q é obrigatório; filtro restringe o campo pesquisado.", endpoint: "/api/jornal/pesquisar", inputSchema: searchJournal },
   { name: "links.pesquisar", title: "Pesquisar links", description: "Pesquisa links públicos catalogados pela Central Macatuba pelo termo informado.", endpoint: "/api/links/pesquisar", inputSchema: searchLinks },
   { name: "links.verificar", title: "Verificar links", description: "Consulta links públicos ativos ou um link por ID conforme a função informada. Solicitações pendentes são privadas, para moderação, e não são expostas publicamente.", endpoint: "/api/links/verificar", inputSchema: verifyLinks },
-  { name: "mapa.listar", appUri: "ui://centralmacatuba/mapa", title: "Listar pontos do mapa", description: "Lista pontos e locais do Mapa Macatuba; aceita filtros opcionais por tipo, criador e verificação.", endpoint: "/api/mapa/verificar", inputSchema: mapList },
-  { name: "mapa.filtrar", title: "Filtrar pontos do mapa", description: "Filtra pontos do mapa por tipo, criador ou estado de verificação. Informe ao menos um filtro.", endpoint: "/api/mapa/verificar", inputSchema: filterMap },
+  { name: "mapa.listar", appUri: "ui://centralmacatuba/mapa", title: "Listar pontos do mapa", description: "Lista pontos e locais do Mapa Macatuba; aceita filtros opcionais por tipo, criador e verificação. formato opcional (2d, 3d ou 360) seleciona a representação dos mapas/panoramas retornados; sem formato, o comportamento atual é mantido.", endpoint: "/api/mapa/verificar", inputSchema: mapList },
+  { name: "mapa.filtrar", title: "Filtrar pontos do mapa", description: "Filtra pontos do mapa por tipo, criador ou estado de verificação. Informe ao menos um filtro (formato sozinho não conta como filtro). formato opcional (2d, 3d ou 360) seleciona a representação dos mapas/panoramas retornados; sem formato, o comportamento atual é mantido.", endpoint: "/api/mapa/verificar", inputSchema: filterMap },
   { name: "mapa.pesquisar", title: "Pesquisar no mapa", description: "Pesquisa locais no Mapa Macatuba por q opcional, filtro e limites geográficos; aceita page e limit.", endpoint: "/api/mapa/pesquisar", inputSchema: searchMap },
   { name: "novidades.pesquisar", appUri: "ui://centralmacatuba/novidades", title: "Pesquisar novidades", description: "Pesquisa novidades publicadas na Central Macatuba.", endpoint: "/api/novidades/pesquisar", inputSchema: queryInput(z.object({ q: text.max(200).optional(), ...pagination })) },
   { name: "novidades.verificar", appUri: "ui://centralmacatuba/novidades", title: "Verificar novidades", description: "Consulta novidades por função e, opcionalmente, id.", endpoint: "/api/novidades/verificar", inputSchema: verifyItems },

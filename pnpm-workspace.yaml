@@ -3,7 +3,7 @@ allowBuilds:
   workerd: true
 
 minimumReleaseAgeExclude:
-  - '@centralmacatuba/api@0.1.1'
+  - '@centralmacatuba/api@0.1.2'
 
 overrides:
   'vitepress>vite': '^6.4.6'

@@ -171,8 +171,8 @@ importers:
   .:
     dependencies:
       '@centralmacatuba/api':
-        specifier: 0.1.1
-        version: 0.1.1
+        specifier: 0.1.2
+        version: 0.1.2
       '@centralmacatuba/status':
         specifier: 0.1.0
         version: 0.1.0
@@ -327,8 +327,8 @@ packages:
     resolution: {integrity: sha512-mE7CnaDw8d6YZeACu9N6OVAI/XJ0G4QmWGBfQ0jC+1UOvZheAwPeygLhDZ1sCce9lR4q/NuCfa4r6Jqs86Mgcg==}
     engines: {node: '>=6.9.0'}
 
-  '@centralmacatuba/api@0.1.1':
-    resolution: {integrity: sha512-Oe+RvBCr/LOCu8hPyT9L6r1LJ0Mjf/MRoStR6gZSwP7uMPPUvv0c9Ad6YD6cEqbUgX5aZiDxA3HDVy8icfwSLQ==}
+  '@centralmacatuba/api@0.1.2':
+    resolution: {integrity: sha512-n1QUcjyQa6NEVPZnT+OOzgZXnWg+4/7FhAa4fI0E9BYjPseQRWBDxKbuuz8a5hehULBuHvD68e8W4VLqqUr1xg==}
     engines: {node: '>=18'}
 
   '@centralmacatuba/status@0.1.0':
@@ -2679,7 +2679,7 @@ snapshots:
       '@babel/helper-string-parser': 7.29.17
       '@babel/helper-validator-identifier': 7.29.17
 
-  '@centralmacatuba/api@0.1.1': {}
+  '@centralmacatuba/api@0.1.2': {}
 
   '@centralmacatuba/status@0.1.0': {}
 
