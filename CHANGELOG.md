@@ -1,5 +1,11 @@
 # @centralmacatuba/mcp
 
+## 0.1.4
+
+### Patch Changes
+
+- a5190ac: Adiciona a ferramenta somente leitura `status.verificar` (36ª), que consulta o estado público dos serviços da Central Macatuba via `@centralmacatuba/status` 0.1.0 (Upptime + WebSocket Monitor), com filtro opcional por grupo e por serviço.
+
 ## 0.1.3
 
 ### Patch Changes
