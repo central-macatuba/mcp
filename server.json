@@ -5,7 +5,7 @@
   "description": "Official MCP server for Central Macatuba public digital services.",
   "version": "0.1.7",
   "repository": {
-    "url": "https://github.com/centralmacatuba/mcp",
+    "url": "https://github.com/central-macatuba/mcp",
     "source": "github"
   },
   "websiteUrl": "https://docs.mcp.centralmacatuba.qzz.io/",
