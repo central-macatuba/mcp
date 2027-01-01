@@ -35,7 +35,7 @@ pnpm add @centralmacatuba/mcp@0.1.7
 ### Gemini CLI
 
 ```bash
-gemini extensions install https://github.com/centralmacatuba/mcp
+gemini extensions install https://github.com/central-macatuba/mcp
 ```
 
 O [`gemini-extension.json`](./gemini-extension.json) declara os dois servidores: o local via STDIO e o remoto via `httpUrl`.
@@ -47,7 +47,7 @@ O repositório inclui um manifesto APM ([`apm.yml`](./apm.yml)) e uma skill inst
 - `centralmacatuba-mcp`: pacote TypeScript local via STDIO, iniciado pelo executável principal `centralmacatuba-mcp` (com alias `cm-mcp`) via `npx --package @centralmacatuba/mcp@0.1.7`, publicado no npm sobre o SDK `@centralmacatuba/api@0.1.2`.
 - `centralmacatuba-mcp-worker`: implementação de produção em Cloudflare Worker via Streamable HTTP em `https://mcp.centralmacatuba.qzz.io/mcp`.
 
-Instale pelo catálogo `centralmacatuba/agent-marketplace` como `centralmacatuba-mcp`. As duas conexões expõem as mesmas ferramentas; escolha uma por operação para evitar chamadas duplicadas. A configuração APM não publica o pacote npm nem altera o endpoint de produção.
+Instale pelo catálogo `central-macatuba/agent-marketplace` como `centralmacatuba-mcp`. As duas conexões expõem as mesmas ferramentas; escolha uma por operação para evitar chamadas duplicadas. A configuração APM não publica o pacote npm nem altera o endpoint de produção.
 
 ### Streamable HTTP local (Node)
 
