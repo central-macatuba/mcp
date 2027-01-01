@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { CentralMacatubaSDK } from "@centralmacatuba/api";
-import { registerApiTools, registeredToolNames } from "../src/tools.js";
+import { registerApiTools, registeredToolNames, registeredToolOutputSchemas } from "../src/tools.js";
 
 type ToolResult = {
   isError?: boolean;
@@ -12,15 +12,20 @@ type Handler = (args: unknown) => Promise<ToolResult>;
 
 describe("registered API tool handlers", () => {
   const handlers = new Map<string, Handler>();
+  const configs = new Map<string, { outputSchema?: { parse: (value: unknown) => unknown } }>();
   const requestWithMetadata = vi.fn();
   const statusFetcher = vi.fn();
 
   beforeEach(() => {
     handlers.clear();
+    configs.clear();
     requestWithMetadata.mockReset();
     statusFetcher.mockReset();
     const server = {
-      registerTool: (name: string, _config: unknown, handler: Handler) => handlers.set(name, handler)
+      registerTool: (name: string, config: { outputSchema?: { parse: (value: unknown) => unknown } }, handler: Handler) => {
+        handlers.set(name, handler);
+        configs.set(name, config);
+      }
     } as unknown as McpServer;
     registerApiTools(server, { requestWithMetadata } as unknown as CentralMacatubaSDK, statusFetcher);
   });
@@ -146,6 +151,7 @@ describe("registered API tool handlers", () => {
     const png = await call("calendario.gerar", { ano: 2026, formato: "png" });
     const data = Buffer.from("png").toString("base64");
     expect(requestWithMetadata).toHaveBeenCalledWith("/api/calendario/gerar", { ano: 2026, formato: "png" });
+    expect(png.structuredContent).toEqual({ ano: 2026, formato: "png", mimeType: "image/png" });
     expect(png.content).toEqual([
       { type: "image", data, mimeType: "image/png" },
       { type: "resource", resource: { uri: "urn:centralmacatuba:calendario:calendario-2026.png", mimeType: "image/png", blob: data } }
@@ -176,5 +182,41 @@ describe("registered API tool handlers", () => {
       isError: true,
       content: [{ type: "text", text: `A consulta à API pública falhou${status}. Verifique os parâmetros ou tente novamente mais tarde.` }]
     });
+  });
+});
+
+describe("outputSchema declarations", () => {
+  it("declares an outputSchema for all 36 tools and validates structuredContent against it", async () => {
+    const handlers = new Map<string, Handler>();
+    const configs = new Map<string, { outputSchema?: { parse: (value: unknown) => unknown } }>();
+    const requestWithMetadata = vi.fn(async () => ({
+      data: { status: "sucesso", total: 1, dados: [{ id: 1 }] },
+      headers: new Headers({ "x-page": "1", "x-total-count": "1" })
+    }));
+    const statusFetcher = vi.fn(async () => ({
+      overallState: "operational",
+      total: 1,
+      services: [{ id: "site", name: "Site", state: "operational", stale: false }],
+      unavailableSources: ["websocket-monitor"]
+    }));
+    const server = {
+      registerTool: (name: string, config: { outputSchema?: { parse: (value: unknown) => unknown } }, handler: Handler) => {
+        handlers.set(name, handler);
+        configs.set(name, config);
+      }
+    } as unknown as McpServer;
+    registerApiTools(server, { requestWithMetadata } as unknown as CentralMacatubaSDK, statusFetcher as never);
+    expect(handlers.size).toBe(36);
+    for (const name of registeredToolNames) {
+      expect(configs.get(name)?.outputSchema, name).toBeDefined();
+      expect(registeredToolOutputSchemas[name]).toBeDefined();
+    }
+    const apiResult = await handlers.get("jornal.listar")!({});
+    expect(() => configs.get("jornal.listar")!.outputSchema!.parse(apiResult.structuredContent)).not.toThrow();
+    const statusResult = await handlers.get("status.verificar")!({});
+    expect(() => configs.get("status.verificar")!.outputSchema!.parse(statusResult.structuredContent)).not.toThrow();
+    const errorResult = await handlers.get("jornal.pesquisar")!({});
+    expect(errorResult.isError).toBe(true);
+    expect(errorResult.structuredContent).toBeUndefined();
   });
 });

@@ -32,7 +32,7 @@ async function rpc(response: Response) {
     ? text.split("\n").find((line) => line.startsWith("data:"))!.slice(5)
     : text;
   return JSON.parse(payload) as {
-    result?: { tools?: Array<{ name: string }>; nextCursor?: string; isError?: boolean };
+    result?: { tools?: Array<{ name: string; outputSchema?: unknown }>; nextCursor?: string; isError?: boolean; instructions?: string };
     error?: unknown;
   };
 }
@@ -42,6 +42,7 @@ describe("Cloudflare Workers transport", () => {
 
   it("lists the full 36-tool catalog over the Worker handler", async () => {
     const names: string[] = [];
+    const withOutputSchema: string[] = [];
     let cursor: string | undefined;
     do {
       const response = await handler(mcpRequest("tools/list", cursor ? { cursor } : {}));
@@ -49,10 +50,27 @@ describe("Cloudflare Workers transport", () => {
       const body = await rpc(response);
       expect(body.error).toBeUndefined();
       names.push(...(body.result?.tools ?? []).map((tool) => tool.name));
+      withOutputSchema.push(...(body.result?.tools ?? []).filter((tool) => tool.outputSchema).map((tool) => tool.name));
       cursor = body.result?.nextCursor;
     } while (cursor);
     expect(names).toHaveLength(36);
     expect(new Set(names)).toEqual(new Set(registeredToolNames));
+    expect(new Set(withOutputSchema)).toEqual(new Set(registeredToolNames));
+  });
+
+  it("sends instructions on initialize", async () => {
+    const response = await handler(mcpRequest("initialize", {
+      protocolVersion: "2025-11-25",
+      capabilities: {},
+      clientInfo: { name: "test", version: "0.0.0" }
+    }));
+    expect(response.status).toBe(200);
+    const body = await rpc(response);
+    expect(body.result?.instructions).toContain("somente leitura");
+    expect(body.result?.instructions).toContain("sem vínculo com a Prefeitura");
+    expect(body.result?.instructions).toContain("190");
+    expect(body.result?.instructions).toContain("193");
+    expect(body.result?.instructions).toContain("192");
   });
 
   it("executes a data tool through the public API fetch", async () => {
