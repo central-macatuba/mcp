@@ -1,5 +1,5 @@
 {
-  "$id": "https://github.com/centralmacatuba/mcp/blob/principal/lhm.plugin.schema.json",
+  "$id": "https://github.com/central-macatuba/mcp/blob/principal/lhm.plugin.schema.json",
   "$schema": "http://json-schema.org/draft-07/schema#",
   "additionalProperties": true,
   "definitions": {
