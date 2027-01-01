@@ -8,10 +8,10 @@
 
 ## Instalação do pacote publicado
 
-`@centralmacatuba/mcp@0.1.5` está publicado no npm, sobre a dependência `@centralmacatuba/api@0.1.2`:
+`@centralmacatuba/mcp@0.1.6` está publicado no npm, sobre a dependência `@centralmacatuba/api@0.1.2`:
 
 ```bash
-pnpm add @centralmacatuba/mcp@0.1.5
+pnpm add @centralmacatuba/mcp@0.1.6
 ```
 
 O pacote fornece executáveis e módulos para os transportes STDIO e Streamable HTTP. O uso de outro gerenciador pelo consumidor também é possível, mas o desenvolvimento deste repositório é padronizado em pnpm 12.12.1.
