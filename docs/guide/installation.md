@@ -19,7 +19,7 @@ O pacote fornece executáveis e módulos para os transportes STDIO e Streamable 
 ## Desenvolvimento a partir do código-fonte
 
 ```bash
-git clone https://github.com/centralmacatuba/mcp.git
+git clone https://github.com/central-macatuba/mcp.git
 cd mcp
 pnpm install --frozen-lockfile
 pnpm typecheck
