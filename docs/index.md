@@ -60,6 +60,7 @@ O pacote está em desenvolvimento inicial. A implantação PHP existente permane
 - [pc.zp.ua](https://pc.zp.ua/index/server/io.qzz.centralmacatuba/mcp/#publisher)
 - [BestAgent AI](https://bestagent-ai.com/mcp-search/mcp-d0dad5560814)
 - [APIs.io](https://apis.io/providers/qzz-io/)
+- [Wellknown](https://wellknown.network/agents/central-macatuba-mcp)
 
 ## Projeto independente
 

@@ -1,6 +1,6 @@
 # @centralmacatuba/mcp
 
-[![Central Macatuba - MCP — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/io-qzz-centralmacatuba-mcp?utm_source=badge) [![Central Macatuba MCP connector](https://glama.ai/mcp/connectors/io.qzz.centralmacatuba/mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.qzz.centralmacatuba/mcp) [![Central Macatuba MCP on mcprush](https://mcprush.com/badge/centralmacatuba-mcp/score.svg)](https://mcprush.com/centralmacatuba/centralmacatuba-mcp) [![Central Macatuba MCP on mcptry](https://mcptry.com/badge/io.qzz.centralmacatuba/mcp)](https://mcptry.com/servers/io.qzz.centralmacatuba/mcp) [![Central Macatuba MCP on LobeHub](https://lobehub.com/badge/mcp/centralmacatuba-mcp)](https://lobehub.com/mcp/centralmacatuba-mcp) [![MCP Index](https://pc.zp.ua/index/server/io.qzz.centralmacatuba/mcp/badge.svg)](https://pc.zp.ua/index/server/io.qzz.centralmacatuba/mcp/)
+[![Central Macatuba - MCP — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/io-qzz-centralmacatuba-mcp?utm_source=badge) [![Central Macatuba MCP connector](https://glama.ai/mcp/connectors/io.qzz.centralmacatuba/mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.qzz.centralmacatuba/mcp) [![Central Macatuba MCP on mcprush](https://mcprush.com/badge/centralmacatuba-mcp/score.svg)](https://mcprush.com/centralmacatuba/centralmacatuba-mcp) [![Central Macatuba MCP on mcptry](https://mcptry.com/badge/io.qzz.centralmacatuba/mcp)](https://mcptry.com/servers/io.qzz.centralmacatuba/mcp) [![Central Macatuba MCP on LobeHub](https://lobehub.com/badge/mcp/centralmacatuba-mcp)](https://lobehub.com/mcp/centralmacatuba-mcp) [![MCP Index](https://pc.zp.ua/index/server/io.qzz.centralmacatuba/mcp/badge.svg)](https://pc.zp.ua/index/server/io.qzz.centralmacatuba/mcp/) [![Wellknown](https://wellknown.network/agents/central-macatuba-mcp/badge.svg)](https://wellknown.network/agents/central-macatuba-mcp)
 
 Servidor MCP oficial da **Central Macatuba**, escrito em TypeScript. Expõe **36 ferramentas somente leitura** e **12 MCP Apps** de consulta aos serviços públicos (jornal, tempo, mapa, avisos, calendário, links e serviços de Macatuba/SP), por meio do SDK oficial do Model Context Protocol e do SDK cliente `@centralmacatuba/api`.
 
@@ -171,6 +171,7 @@ O projeto utiliza pnpm 12.12.1. Os quatro Apps de Serviços ficam em `apps/servi
 - [pc.zp.ua](https://pc.zp.ua/index/server/io.qzz.centralmacatuba/mcp/#publisher)
 - [BestAgent AI](https://bestagent-ai.com/mcp-search/mcp-d0dad5560814)
 - [APIs.io](https://apis.io/providers/qzz-io/)
+- [Wellknown](https://wellknown.network/agents/central-macatuba-mcp)
 
 ## Projeto e licença
 
