@@ -17,7 +17,7 @@ export default defineConfig({
       { text: "Referência", link: "/reference/tools" },
       { text: "Clientes", link: "/clientes" },
       { text: "Compatibilidade", link: "/compatibilidade" },
-      { text: "GitHub", link: "https://github.com/centralmacatuba/mcp" }
+      { text: "GitHub", link: "https://github.com/central-macatuba/mcp" }
     ],
     sidebar: {
       "/": [{
@@ -49,7 +49,7 @@ export default defineConfig({
       }]
     },
     search: { provider: "local" },
-    socialLinks: [{ icon: "github", link: "https://github.com/centralmacatuba/mcp" }],
+    socialLinks: [{ icon: "github", link: "https://github.com/central-macatuba/mcp" }],
     footer: {
       message: "Pacote MCP de um projeto independente, sem vínculo institucional com a Prefeitura Municipal de Macatuba.",
       copyright: "Desenvolvido por Desenvolvedor EE (Dev EE)."
