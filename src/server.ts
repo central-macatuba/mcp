@@ -5,7 +5,7 @@ import { registerAppResources } from "./apps.js";
 import { PACKAGE_VERSION } from "./version.js";
 import { loadConfig, type McpConfig } from "./config.js";
 
-/** Instruções enviadas ao cliente no initialize. */
+/** Instruções enviadas ao cliente no initialize (legado) e no server/discover (moderno). */
 export const SERVER_INSTRUCTIONS = [
   "Servidor MCP oficial da Central Macatuba, projeto independente sem vínculo com a Prefeitura Municipal de Macatuba; não é um canal oficial da administração municipal.",
   "Todas as ferramentas são somente leitura e consultam dados públicos de Macatuba/SP: Jornal, Tempo, Mapa, SOS, Informações, Serviços, calendário, domínios, páginas e estado dos serviços.",

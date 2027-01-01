@@ -12,7 +12,7 @@ Documentação completa: [docs.mcp.centralmacatuba.qzz.io](https://docs.mcp.cent
 
 ### Servidor remoto (sem instalar nada)
 
-Streamable HTTP, somente leitura e público:
+Streamable HTTP, somente leitura e público, **dual-era**: protocolo moderno **2026-07-28** (`server/discover`, envelope `_meta` por pedido) e legado **2025-11-25** (`initialize`), nas três superfícies (Worker, HTTP Node e STDIO):
 
 ```text
 https://mcp.centralmacatuba.qzz.io/mcp
@@ -55,11 +55,11 @@ Instale pelo catálogo `centralmacatuba/agent-marketplace` como `centralmacatuba
 MCP_HTTP_PORT=3000 MCP_ALLOWED_HOSTS=localhost,127.0.0.1 node dist/cli.js --transport http
 ```
 
-Endpoint local: `http://localhost:3000/mcp`, em modo stateless.
+Endpoint local: `http://localhost:3000/mcp`, em modo stateless e dual-era (2026-07-28 + 2025-11-25); `GET http://localhost:3000/health` responde `{"status":"ok"}`.
 
 ### Cloudflare Workers
 
-O subpath `@centralmacatuba/mcp/worker` exporta um handler `fetch` stateless (transporte WebStandard) que lê a configuração do binding `env` (`CM_API_BASE_URL`, `CM_API_TIMEOUT_MS`, `MCP_ALLOWED_HOSTS`, `MCP_ALLOWED_ORIGINS`), com os MCP Apps embutidos no bundle (sem leitura de disco). Este repositório traz o [`wrangler.jsonc`](./wrangler.jsonc) do deploy de produção (`nodejs_compat`, custom domain `mcp.centralmacatuba.qzz.io`); para hospedar o seu, importe o handler no seu Worker e configure os hosts permitidos.
+O subpath `@centralmacatuba/mcp/worker` exporta um handler `fetch` stateless dual-era (`createMcpHandler` do SDK, legado stateless) que lê a configuração do binding `env` (`CM_API_BASE_URL`, `CM_API_TIMEOUT_MS`, `MCP_ALLOWED_HOSTS`, `MCP_ALLOWED_ORIGINS`), com os MCP Apps embutidos no bundle (sem leitura de disco). Este repositório traz o [`wrangler.jsonc`](./wrangler.jsonc) do deploy de produção (`nodejs_compat`, custom domain `mcp.centralmacatuba.qzz.io`); para hospedar o seu, importe o handler no seu Worker e configure os hosts permitidos.
 
 Consulte [configuração de clientes](docs/clientes.md) para exemplos de conexão via STDIO e Streamable HTTP.
 
@@ -69,7 +69,7 @@ As 36 ferramentas são somente leitura: 35 mapeiam para endpoints presentes na a
 
 Os argumentos das ferramentas são recebidos no nível superior, preservando os contratos legados quando há equivalência. Os schemas acompanham o contrato público OpenAPI 1.2.0, incluindo paginação `page`/`limit`, o endpoint específico de pesquisa do catálogo de serviços e o cabeçalho HTTP de autorização SOS. Campos de texto são limitados a 2.048 caracteres e respostas MCP a 100.000 caracteres. O servidor não aceita caminhos arbitrários nem nomes de endpoint fornecidos pelo cliente.
 
-Todas as 36 ferramentas declaram `outputSchema` e o servidor envia `instructions` no `initialize`. Os cabeçalhos HTTP de paginação também são preservados em `structuredContent.pagination` por meio de `requestWithMetadata()` do SDK. O método `request()` mantém seu retorno original, apenas com os dados.
+Todas as 36 ferramentas declaram `outputSchema` e o servidor envia `instructions` no `initialize` (legado) e no `server/discover` (moderno). Os cabeçalhos HTTP de paginação também são preservados em `structuredContent.pagination` por meio de `requestWithMetadata()` do SDK. O método `request()` mantém seu retorno original, apenas com os dados.
 
 ## MCP Apps
 
@@ -89,7 +89,7 @@ As 12 interfaces usam o SDK oficial `@modelcontextprotocol/ext-apps` e são asso
 | `MCP_ALLOWED_HOSTS` | localhost / loopback | Hosts HTTP permitidos, separados por vírgula |
 | `MCP_ALLOWED_ORIGINS` | vazio | Origens browser explicitamente permitidas; vazio rejeita requisições que enviem Origin |
 
-Em produção, configure `MCP_ALLOWED_HOSTS` com os hostnames exatos do serviço. `CM_ENV=dev` afeta somente o Worker: exige `CM_DEV_ALLOWED_HOSTS`, rejeita hostnames fora da lista com `403 dev_host_not_allowed` e emite logs diagnósticos sanitizados (método, caminho, status e duração — nunca query, corpo ou headers); ele nunca relaxa as demais verificações. Nos transportes stdio e HTTP Node, `CM_ENV` é apenas validado, sem gate de hostname. Os previews do Workers Builds são públicos e permanecem em `prod`. O servidor usa somente as operações disponibilizadas pelo SDK público.
+Em produção, configure `MCP_ALLOWED_HOSTS` com os hostnames exatos do serviço. `CM_ENV=dev` exige `CM_DEV_ALLOWED_HOSTS` e, no Worker e no HTTP Node, rejeita hostnames fora da lista com `403 dev_host_not_allowed` nas duas eras do protocolo (o `GET /health` do HTTP Node é isento) e emite logs diagnósticos sanitizados (método, caminho, status e duração — nunca query, corpo ou headers); ele nunca relaxa as demais verificações. No stdio, `CM_ENV` é apenas validado, sem gate de hostname. Os previews do Workers Builds são públicos e permanecem em `prod`. O servidor usa somente as operações disponibilizadas pelo SDK público.
 
 ## Arquitetura
 

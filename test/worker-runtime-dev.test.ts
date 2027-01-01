@@ -11,6 +11,31 @@ describe("Worker runtime (workerd, dev bindings)", () => {
     expect(await response.json()).toEqual({ error: "dev_host_not_allowed" });
   });
 
+  it("gates modern server/discover outside CM_DEV_ALLOWED_HOSTS with 403", async () => {
+    const response = await SELF.fetch("https://evil.example/mcp", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+        "mcp-protocol-version": "2026-07-28",
+        "mcp-method": "server/discover"
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "server/discover",
+        params: {
+          _meta: {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      })
+    });
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: "dev_host_not_allowed" });
+  });
+
   it("lets the allowed dev host reach the MCP transport", async () => {
     const response = await SELF.fetch("https://mcp.centralmacatuba.qzz.io/mcp", {
       method: "POST",

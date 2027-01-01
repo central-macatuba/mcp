@@ -1,13 +1,16 @@
-import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/server";
+import { createMcpHandler, type McpHttpHandler } from "@modelcontextprotocol/server";
 import { loadConfig, type McpConfig, type McpEnv } from "./config.js";
 import { createMcpServer } from "./server.js";
 
 /**
  * Cloudflare Workers entrypoint for the Central Macatuba MCP server.
  *
- * Stateless Streamable HTTP at /mcp, mirroring the Node HTTP transport:
- * exact host allowlist (MCP_ALLOWED_HOSTS), browser origins only when
- * explicitly allowed (MCP_ALLOWED_ORIGINS), 1 MiB request body bound.
+ * Dual-era Streamable HTTP at /mcp: modern protocol 2026-07-28
+ * (`server/discover`, per-request `_meta` envelope) and legacy
+ * 2025-11-25 (`initialize` handshake) served by the SDK's
+ * `createMcpHandler` with the stateless legacy leg. Exact host
+ * allowlist (MCP_ALLOWED_HOSTS), browser origins only when explicitly
+ * allowed (MCP_ALLOWED_ORIGINS), 1 MiB request body bound.
  * Configuration comes from the Worker env binding, never process.env.
  *
  * Deploy this package's own wrangler.jsonc, or import the handler:
@@ -25,6 +28,8 @@ export interface WorkerEnv extends Record<string, string | undefined> {
   MCP_ALLOWED_HOSTS?: string;
   MCP_ALLOWED_ORIGINS?: string;
 }
+
+const MAX_REQUEST_BODY_SIZE = 1_048_576;
 
 function reject(status: number, message: string): Response {
   return new Response(JSON.stringify({ error: message }), {
@@ -44,10 +49,26 @@ function corsHeaders(origin: string): Record<string, string> {
   };
 }
 
-async function handleRequest(request: Request, config: McpConfig): Promise<Response> {
+/** Builds the SDK dual-era handler bound to one config. */
+function createDualEraHandler(config: McpConfig): McpHttpHandler {
+  return createMcpHandler(() => createMcpServer(config), {
+    legacy: "stateless",
+    maxRequestBodySize: MAX_REQUEST_BODY_SIZE,
+    // Reporting only; the handler already shapes the error response.
+    // Stay silent so request details never reach the logs.
+    onerror: () => undefined
+  });
+}
+
+async function handleRequest(
+  request: Request,
+  config: McpConfig,
+  mcpHandler: McpHttpHandler
+): Promise<Response> {
   const url = new URL(request.url);
   // Dev gate first: in CM_ENV=dev only exact CM_DEV_ALLOWED_HOSTS hostnames
-  // reach the MCP transport. There is no health endpoint to exempt.
+  // reach the MCP transport, in either protocol era. There is no health
+  // endpoint to exempt.
   if (config.env === "dev") {
     const hostname = url.hostname.toLowerCase().replace(/^\[(.*)\]$/, "$1");
     if (!config.devAllowedHosts.has(hostname)) return reject(403, "dev_host_not_allowed");
@@ -72,14 +93,8 @@ async function handleRequest(request: Request, config: McpConfig): Promise<Respo
     return response;
   }
 
-  const transport = new WebStandardStreamableHTTPServerTransport({
-    sessionIdGenerator: undefined,
-    maxRequestBodySize: 1_048_576
-  });
-  const server = createMcpServer(config);
   try {
-    await server.connect(transport);
-    const response = await transport.handleRequest(request);
+    const response = await mcpHandler.fetch(request);
     if (!extraHeaders) return response;
     const headers = new Headers(response.headers);
     for (const [name, value] of Object.entries(extraHeaders)) headers.set(name, value);
@@ -88,7 +103,21 @@ async function handleRequest(request: Request, config: McpConfig): Promise<Respo
     return reject(500, "MCP request failed");
   }
   // No explicit close: the response body may still be streaming (SSE), and
-  // the stateless per-request server/transport are garbage-collected with it.
+  // the stateless per-request server instances are garbage-collected with it.
+}
+
+async function handleWithDevLog(
+  request: Request,
+  config: McpConfig,
+  mcpHandler: McpHttpHandler
+): Promise<Response> {
+  if (config.env !== "dev") return handleRequest(request, config, mcpHandler);
+  const startedAt = Date.now();
+  const response = await handleRequest(request, config, mcpHandler);
+  console.log(
+    `[centralmacatuba-mcp:dev] ${request.method} ${new URL(request.url).pathname} ${response.status} ${Date.now() - startedAt}ms`
+  );
+  return response;
 }
 
 /**
@@ -97,19 +126,14 @@ async function handleRequest(request: Request, config: McpConfig): Promise<Respo
  * never query, body, headers or tool content.
  */
 export async function handleWorkerRequest(request: Request, config: McpConfig): Promise<Response> {
-  if (config.env !== "dev") return handleRequest(request, config);
-  const startedAt = Date.now();
-  const response = await handleRequest(request, config);
-  console.log(
-    `[centralmacatuba-mcp:dev] ${request.method} ${new URL(request.url).pathname} ${response.status} ${Date.now() - startedAt}ms`
-  );
-  return response;
+  return handleWithDevLog(request, config, createDualEraHandler(config));
 }
 
 /** Builds a fetch handler bound to a fixed env, for tests and custom deploys. */
 export function createWorkerHandler(env: McpEnv = {}) {
   const config = loadConfig(env);
-  return (request: Request): Promise<Response> => handleWorkerRequest(request, config);
+  const mcpHandler = createDualEraHandler(config);
+  return (request: Request): Promise<Response> => handleWithDevLog(request, config, mcpHandler);
 }
 
 export default {

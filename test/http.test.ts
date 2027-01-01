@@ -3,19 +3,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   config: {
+    env: "prod", devAllowedHosts: new Set<string>(),
     httpHost: "127.0.0.1", httpPort: 3000,
     allowedHosts: new Set(["localhost", "::1"]),
     allowedOrigins: new Set(["https://client.example"])
   },
   callback: undefined as undefined | ((request: unknown, response: unknown) => void | Promise<void>),
   listen: vi.fn(),
-  connect: vi.fn(),
+  createMcpServer: vi.fn(),
   handleRequest: vi.fn(),
-  closeTransport: vi.fn(),
-  closeMcp: vi.fn(),
   closeHttp: vi.fn(),
   serverErrorListener: undefined as undefined | ((error: Error) => void),
-  transportOptions: undefined as unknown
+  handlerOptions: undefined as unknown,
+  nodeOptions: undefined as unknown,
+  factory: undefined as undefined | (() => unknown)
 }));
 
 vi.mock("node:http", () => ({
@@ -33,14 +34,18 @@ vi.mock("node:http", () => ({
   }
 }));
 vi.mock("../src/config.js", () => ({ loadConfig: () => mocks.config }));
-vi.mock("../src/server.js", () => ({
-  createMcpServer: () => ({ connect: mocks.connect, close: mocks.closeMcp })
+vi.mock("../src/server.js", () => ({ createMcpServer: mocks.createMcpServer }));
+vi.mock("@modelcontextprotocol/server", () => ({
+  createMcpHandler: (factory: () => unknown, options: unknown) => {
+    mocks.factory = factory;
+    mocks.handlerOptions = options;
+    return { fetch: vi.fn() };
+  }
 }));
 vi.mock("@modelcontextprotocol/node", () => ({
-  NodeStreamableHTTPServerTransport: class {
-    constructor(options: unknown) { mocks.transportOptions = options; }
-    handleRequest = mocks.handleRequest;
-    close = mocks.closeTransport;
+  toNodeHandler: (_handler: unknown, options: unknown) => {
+    mocks.nodeOptions = options;
+    return mocks.handleRequest;
   }
 }));
 
@@ -49,12 +54,14 @@ import { startHttpServer } from "../src/http.js";
 class Response extends EventEmitter {
   headers: Record<string, string> = {};
   status?: number;
+  statusCode = 200;
   body: string | undefined;
   headersSent = false;
   writableEnded = false;
   setHeader(name: string, value: string) { this.headers[name] = value; }
   writeHead(status: number, headers: Record<string, string>) {
     this.status = status;
+    this.statusCode = status;
     Object.assign(this.headers, headers);
     this.headersSent = true;
   }
@@ -68,10 +75,8 @@ describe("HTTP transport request guards", () => {
     mocks.config.allowedHosts = new Set(["localhost", "::1"]);
     mocks.config.allowedOrigins = new Set(["https://client.example"]);
     mocks.listen.mockImplementation((_port, _host, callback) => callback());
-    mocks.connect.mockResolvedValue(undefined);
     mocks.handleRequest.mockResolvedValue(undefined);
-    mocks.closeTransport.mockResolvedValue(undefined);
-    mocks.closeMcp.mockResolvedValue(undefined);
+    mocks.createMcpServer.mockReturnValue({});
     mocks.closeHttp.mockImplementation((_callback?: (error?: Error) => void) => _callback?.());
     signals = new Map((["SIGINT", "SIGTERM"] as const).map((signal) => [signal, process.listeners(signal)]));
     await startHttpServer();
@@ -98,13 +103,13 @@ describe("HTTP transport request guards", () => {
     expect(response.status).toBe(404);
     expect(JSON.parse(response.body!)).toEqual({ error: "Not found" });
     expect(response.headers).toMatchObject({ "cache-control": "no-store", "content-type": "application/json; charset=utf-8" });
-    expect(mocks.connect).not.toHaveBeenCalled();
+    expect(mocks.handleRequest).not.toHaveBeenCalled();
   });
 
   it.each([undefined, "evil.example", "[invalid"])("rejects missing, unlisted, or malformed Host %s", async (host) => {
     const { response } = await send({ headers: { host } });
     expect(response.status).toBe(421);
-    expect(mocks.connect).not.toHaveBeenCalled();
+    expect(mocks.handleRequest).not.toHaveBeenCalled();
   });
 
   it("rejects unlisted origins and disallowed methods", async () => {
@@ -112,7 +117,7 @@ describe("HTTP transport request guards", () => {
     const { response } = await send({ method: "PUT" });
     expect(response.status).toBe(405);
     expect(response.headers.allow).toBe("GET, POST, DELETE, OPTIONS");
-    expect(mocks.connect).not.toHaveBeenCalled();
+    expect(mocks.handleRequest).not.toHaveBeenCalled();
   });
 
   it("answers CORS preflight for an explicitly allowed browser origin", async () => {
@@ -129,48 +134,40 @@ describe("HTTP transport request guards", () => {
     expect(response.headers).toMatchObject({
       "access-control-allow-origin": "https://client.example",
       "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
-      "access-control-allow-headers": "authorization, content-type, last-event-id, mcp-protocol-version, mcp-session-id",
+      "access-control-allow-headers": "authorization, content-type, last-event-id, mcp-method, mcp-name, mcp-protocol-version, mcp-session-id",
       "access-control-expose-headers": "mcp-protocol-version, mcp-session-id",
       vary: "Origin"
     });
-    expect(mocks.connect).not.toHaveBeenCalled();
     expect(mocks.handleRequest).not.toHaveBeenCalled();
   });
 
   it.each(["GET", "POST", "DELETE"])("dispatches %s with normalized IPv6 host and allowed origin", async (method) => {
     const { request, response } = await send({ url: "/mcp?query=1", method, headers: { host: "[::1]:3000", origin: "HTTPS://CLIENT.EXAMPLE" } });
-    expect(mocks.transportOptions).toEqual({ sessionIdGenerator: undefined, maxRequestBodySize: 1_048_576 });
-    expect(mocks.connect).toHaveBeenCalledOnce();
+    expect(mocks.handlerOptions).toMatchObject({ legacy: "stateless", maxRequestBodySize: 1_048_576 });
+    expect(mocks.nodeOptions).toMatchObject({ maxRequestBodySize: 1_048_576 });
+    expect(mocks.handleRequest).toHaveBeenCalledOnce();
     expect(mocks.handleRequest).toHaveBeenCalledWith(request, response);
-    response.emit("close");
-    response.emit("close");
-    expect(mocks.closeTransport).toHaveBeenCalledOnce();
-    expect(mocks.closeMcp).toHaveBeenCalledOnce();
+    // The factory builds each era's server from the loaded config.
+    mocks.factory?.();
+    expect(mocks.createMcpServer).toHaveBeenCalledWith(mocks.config);
   });
 
-  it("handles concurrent requests with isolated transports and servers", async () => {
-    const [first, second] = await Promise.all([send(), send()]);
-    expect(mocks.connect).toHaveBeenCalledTimes(2);
+  it("handles concurrent requests through the shared dual-era handler", async () => {
+    await Promise.all([send(), send()]);
     expect(mocks.handleRequest).toHaveBeenCalledTimes(2);
-    first.response.emit("close");
-    second.response.emit("close");
-    expect(mocks.closeTransport).toHaveBeenCalledTimes(2);
-    expect(mocks.closeMcp).toHaveBeenCalledTimes(2);
   });
 
   it("accepts any host when the wildcard is configured", async () => {
     mocks.config.allowedHosts = new Set(["*"]);
     await send({ headers: { host: "example.test" } });
-    expect(mocks.connect).toHaveBeenCalledOnce();
+    expect(mocks.handleRequest).toHaveBeenCalledOnce();
   });
 
-  it("returns a sanitized error and cleans up when transport handling fails", async () => {
+  it("returns a sanitized error when transport handling fails", async () => {
     mocks.handleRequest.mockRejectedValue(new Error("private detail"));
     const { response } = await send();
     expect(response.status).toBe(500);
     expect(JSON.parse(response.body!)).toEqual({ error: "MCP request failed" });
-    expect(mocks.closeTransport).toHaveBeenCalledOnce();
-    expect(mocks.closeMcp).toHaveBeenCalledOnce();
   });
 
   it("ends an already-started response when handling fails", async () => {
@@ -182,8 +179,13 @@ describe("HTTP transport request guards", () => {
     expect(response.status).toBe(200);
     expect(response.writableEnded).toBe(true);
     expect(response.body).toBeUndefined();
-    expect(mocks.closeTransport).toHaveBeenCalledOnce();
-    expect(mocks.closeMcp).toHaveBeenCalledOnce();
+  });
+
+  it("answers GET /health without host or origin checks", async () => {
+    const { response } = await send({ url: "/health", method: "GET", headers: { host: "evil.example" } });
+    expect(response.status).toBe(200);
+    expect(JSON.parse(response.body!)).toEqual({ status: "ok" });
+    expect(mocks.handleRequest).not.toHaveBeenCalled();
   });
 });
 

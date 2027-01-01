@@ -1,6 +1,6 @@
 # Transportes
 
-O pacote oferece dois transportes oficiais.
+O pacote oferece dois transportes oficiais, ambos **dual-era**: protocolo moderno **2026-07-28** (`server/discover`, envelope `_meta` por pedido) e legado **2025-11-25** (`initialize`), com as mesmas 36 ferramentas, `outputSchema`, `instructions` e MCP Apps nas duas eras.
 
 ## STDIO
 
@@ -18,7 +18,7 @@ Use Streamable HTTP para executar o servidor como serviço acessível pela rede.
 MCP_HTTP_PORT=3000 MCP_HTTP_HOST=0.0.0.0 MCP_ALLOWED_HOSTS=mcp.example.test node dist/cli.js --transport http
 ```
 
-A implementação inicial utiliza modo stateless. O transporte HTTP valida Host e Origin de acordo com as allowlists configuradas. Em produção, utilize TLS e um proxy reverso corretamente configurado.
+A implementação utiliza modo stateless (legado stateless no `createMcpHandler` do SDK). O transporte HTTP valida Host e Origin de acordo com as allowlists configuradas e, em `CM_ENV=dev`, rejeita hostnames fora de `CM_DEV_ALLOWED_HOSTS` com `403 dev_host_not_allowed` nas duas eras. O HTTP Node também responde `GET /health` com `{"status":"ok"}`, isento do gate dev. Em produção, utilize TLS e um proxy reverso corretamente configurado.
 
 ## Escolha do transporte
 
