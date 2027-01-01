@@ -16,14 +16,14 @@ These are two implementations of the Central Macatuba - MCP service, not separat
 
 ## Selection guidance
 
-- Invoke the primary executable as `npx --yes --package @centralmacatuba/mcp@0.1.6 centralmacatuba-mcp --transport stdio`; use `cm-mcp` only as an equivalent alias when configuring a local installation.
-- Prefer the TypeScript STDIO server from `@centralmacatuba/mcp@0.1.6`, published to npm; its dependency is `@centralmacatuba/api@0.1.2`.
+- Invoke the primary executable as `npx --yes --package @centralmacatuba/mcp@0.1.7 centralmacatuba-mcp --transport stdio`; use `cm-mcp` only as an equivalent alias when configuring a local installation.
+- Prefer the TypeScript STDIO server from `@centralmacatuba/mcp@0.1.7`, published to npm; its dependency is `@centralmacatuba/api@0.1.2`.
 - Use the Worker Streamable HTTP server when the local package is not installed or when a remote connection is preferable.
 - Do not assume every tool has identical output formats across implementations. In particular, calendar generation has implementation-specific output formats; inspect the selected tool's schema and result.
 - Use only the public operations exposed by the servers. Do not attempt to access private or administrative APIs, secrets, or internal infrastructure.
 
 ## Availability
 
-The local STDIO entry requires Node.js and `@centralmacatuba/mcp@0.1.6` from npm (which pulls `@centralmacatuba/api@0.1.2`). The APM manifest configures the command; it does not publish the package.
+The local STDIO entry requires Node.js and `@centralmacatuba/mcp@0.1.7` from npm (which pulls `@centralmacatuba/api@0.1.2`). The APM manifest configures the command; it does not publish the package.
 
 The remote Worker entry requires network access to the production endpoint. No private API key is declared by this package.
